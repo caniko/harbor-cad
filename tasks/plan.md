@@ -1,28 +1,26 @@
 # Harbor-CAD completion: Atlas workstreams
 
 Planning revision: 3, 2026-10-24. Source baseline: trunk `f738aed`.
-The [implementation specification](../docs/implementation-spec.md) remains
-authoritative; the [ledger](../docs/acceptance-ledger.md) records scoped evidence,
-not a transferable qualification for changed packages or hosts.
+The [implementation specification](../docs/implementation-spec.md) governs.
+The [ledger](../docs/acceptance-ledger.md) records scoped evidence, not
+qualification that transfers to changed packages or hosts.
 
 ## Goal and decisions
 
 - Complete the remaining A0–F implementation and evidence without weakening
   applicability, numerical gates, source preservation, approvals or isolation.
 - User decisions of 2026-10-23:
-  - Cache containment is **operator-assisted**. The agent prepares and reviews
-    the evidence, and the operator runs the privileged steps.
-  - The first product is an **outdoor electronics enclosure**, piloted at
-    **10–100 units**.
+  - Cache containment is **operator-assisted**: the agent prepares and reviews
+    evidence; the operator runs privileged steps.
+  - First product: **outdoor electronics enclosure**, pilot of **10–100 units**.
   - Agents run **in-session on Atlas only**. Nomad and campaign transport are out
     of scope. Workstreams W1–W18 replace the 16-role, two-host plan.
-  - Cache pinning uses the harbor-rs `lib.mkCachePin` helper, and pushing is
-    authorized for it.
+  - Use harbor-rs `lib.mkCachePin` for cache pinning; pushing that work is authorized.
   - After containment, move nixpkgs **now** to the newest fully cached revision,
     then re-qualify the native stages.
 - User decisions of 2026-10-24:
-  - PCB power is a **swept** design quantity (1–15 W). The component limit and
-    board conductivity are cited conservative defaults.
+  - PCB power is a **swept** design quantity (1–15 W). Component limit and board conductivity
+    are cited conservative defaults.
   - The pilot PCB **will have at least one continuous copper plane**, so the
     in-plane 8.1 W/(m·K) bound applies. The exported design report states this
     board requirement.
@@ -31,8 +29,8 @@ not a transferable qualification for changed packages or hosts.
     triage pass. Anything suspicious stops Phase 3 and goes back to the user.
   - The coordinator issues `nix flake lock --option substitute false` after
     containment, and the user approves that prompt.
-  - iGPU activation (Phase 4) is in scope. The user authorizes the host step at
-    the time.
+  - iGPU activation (Phase 4) is in scope; get user authorization at the time
+    of the host step.
 - HIP/ROCm is the AMD OpenLB priority; CUDA stays best-effort. Vulkan requires
   an actual supported implementation, not a new compatibility claim.
 - Do not change unrelated host configuration, upstream projects (beyond the
@@ -64,23 +62,22 @@ Tasks and checks are in [todo.md](todo.md).
 | W17  | Cavity radiation lower bound behind a strict postcondition; off in the pilot (`29639fc`, `f738aed`)                         | [enclosure-thermal](../docs/enclosure-thermal.md)   |
 | W18  | This docs refresh: spec §10, ledger 2026-10-24, plan, handoff                                                               | —                                                   |
 
-W6 (CLI/MCP integration) was folded into the other workstreams. All of these are
-source/CPU only. They have no Nix build, no native qualification and no A0–F
-closure. See the 2026-10-23 and 2026-10-24 ledger slices for the gate counts
-(latest at `f738aed`: 284 Rust and 300 Python tests) and limits.
+Other workstreams absorbed W6 (CLI/MCP integration). All are source/CPU only:
+no Nix build, native qualification or A0–F closure. The 2026-10-23 and
+2026-10-24 ledger slices list gate counts (latest at `f738aed`: 284 Rust and
+300 Python tests) and limits.
 
 ## Phase 0 — cache security (done)
 
-A build-host cache-security gate (retired third-party binary cache) was
-contained and dispositioned by the operator on 2026-10-25; details are kept in
-the operator's private incident evidence.
+On 2026-10-25 the operator contained and dispositioned the build-host cache
+security gate (retired third-party binary cache). See the operator's private
+incident evidence for details.
 
 ## Phase 3 — after disposition, in order (revision 2's Phase B)
 
 1. Done: harbor-cad PR #5 (`8d1cf6c`) wires `lib.mkCachePin` with the lock.
-2. Next: bump nixpkgs via the cache-pin search. Run
-   `canix repo update cache-pin nixpkgs` and keep its report. Drop a custom
-   derived target from `from`; never weaken `caches`.
+2. Next: bump nixpkgs via `canix repo update cache-pin nixpkgs` and keep its
+   search report. Drop a custom derived target from `from`; never weaken `caches`.
 3. Run `canix cache binary build` with bounded jobs for the CLI, MCP and test
    environment, the CPU/HIP runtimes, `openlb-hip` and `filter-hip`, wetting, and
    the CAD/mesh/FEM/thermal runtimes (including CalculiX) plus `gui`. GC-root each
@@ -101,21 +98,20 @@ the operator's private incident evidence.
 
 ## Phase 4 — iGPU activation (user authorizes the host step)
 
-1. Run `canix host rebuild boot atlas` from a clean, deployable Canix trunk that
-   contains `5df6b230d`, coordinated with the other Canix workers. This also
-   delivers `d770d18a4` permanently. Then reboot into the `igpu-amdgpu` entry.
-   The fallback is the default entry. Check whether Immich's ROCm ML picks up the
-   iGPU.
+1. Coordinate with other Canix workers and run `canix host rebuild boot atlas`
+   from clean, deployable Canix trunk containing `5df6b230d`. This also delivers
+   `d770d18a4` permanently. Reboot into `igpu-amdgpu` (the default entry is the
+   fallback). Check whether Immich's ROCm ML picks up the iGPU.
 2. Run `verify_kfd_exclusion.py` and install its receipt through
    `authority install`. Run the iGPU `verify_egl_fields`/`verify_vaapi` and rerun
    `verify_native_hip`.
-3. Do a B1-style concurrent run: render/media on the iGPU while OpenLB-HIP runs
-   on the dGPU.
+3. Run a B1-style concurrency check: render/media on the iGPU while OpenLB-HIP
+   runs on the dGPU.
 
 ## Phase 5 — closure
 
-A fresh independent agent reconciles A0–F. Refresh the handoff, the ledger and
-`tasks/`. Pushing harbor-cad needs the user's authorization.
+A fresh independent agent reconciles A0–F. Refresh the handoff, ledger and
+`tasks/`. Get user authorization before pushing harbor-cad.
 
 Keep evaluation, build, activation and campaign leases separate. Recheck live
 RAM/disk/VRAM, bound jobs/cores/time, and queue rather than changing scientific
@@ -123,12 +119,12 @@ accuracy or overriding reserves. A failed, cancelled or skipped gate is not a pa
 
 ## Completion gates
 
-1. The Phase 0 disposition is recorded. Phase 3 packages and native gates pass at
+1. Record the Phase 0 disposition. Phase 3 packages and native gates pass at
    exact recorded identities, or each one has an explicit unsupported/unqualified
    boundary.
 2. Phase 4: the exclusion receipt is bound to the running kernel, iGPU EGL/VAAPI
-   pass, dGPU HIP re-verifies, and the default boot entry is unchanged. If any
-   of these is not met, the concurrent route stays unqualified.
+   pass, dGPU HIP re-verifies, and the default boot entry stays unchanged.
+   Otherwise the concurrent route stays unqualified.
 3. Every framework keeps meaningful MCP coverage through the shared Rust worker,
    tracked by the executable matrix (71 tools, 28 frameworks at `f738aed`).
 4. An independent closure review reconciles A0–F. It preserves the
@@ -137,9 +133,8 @@ accuracy or overriding reserves. A failed, cancelled or skipped gate is not a pa
 
 ## Superseded
 
-Revision 2 (2026-10-23, at `e271596`) is preserved at `7034bdf:tasks/plan.md`;
+Revision 2 (2026-10-23, at `e271596`) remains at `7034bdf:tasks/plan.md`;
 its Phase B is Phase 3 here. Revision 1 (2026-10-19) planned 16 logical roles: 13
 on Nomad and 3 on Atlas, dispatched through a native campaign transport. The
-transport never qualified and no owner was ever registered. That text and its
-observations are preserved at `e271596:tasks/plan.md`, and the evidence they cite
-stays under `docs/evidence/`.
+transport never qualified and no owner was ever registered. The text and observations
+remain at `e271596:tasks/plan.md`, with cited evidence under `docs/evidence/`.

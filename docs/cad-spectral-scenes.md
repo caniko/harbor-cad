@@ -11,31 +11,31 @@ bounded per-original-facet sample budget. The native entrypoint requires the
 operation-only CPU sandbox and read-only original source mount.
 
 Each original facet becomes a separate native `Mesh` without vertex-normal
-smoothing, welding, reordering or additional placement. The original Float32 mm
-vertices are converted once to Float64 metres, then explicitly measured against
-the renderer's Float32 vertex storage. This additional conversion must satisfy
-the approved metre rounding budget and a fixed `1e-6` native area-error screen;
-the original closed-box `1e-10` area/volume gates remain unchanged. Scientific
-power and energy use the original facet areas. Every original native surface
+smoothing, welding, reordering or extra placement. The adapter converts original
+Float32 mm vertices to Float64 metres once, then measures the renderer's stored
+Float32 vertices against them. This additional conversion must meet the approved
+metre rounding budget and fixed `1e-6` native area-error screen; the original
+closed-box `1e-10` area/volume gates stay unchanged. Scientific power and energy
+use original facet areas. Closed CSV shards retain every original native surface
 point, normal, collimated direction, source PDF, four-knot irradiance packet and
-native material BSDF response is retained in closed CSV shards.
+native material BSDF response.
 
 Independent reconstruction checks complete facet/sample/knot coverage, original
 Float32 conversions, point association, closed-prism visibility, cosine response
 and optical energy closure. It reduces exact piecewise-linear spectral products
 with compensated Float64 sums. Results distinguish incident power, absorbed
 heating, outgoing reflected power and ageing-weighted dose. Missing ageing
-inputs leave that channel absent with an explicit status; missing optics refuse
+inputs leave that channel absent with an explicit status; missing optics block
 execution. The direct-only model excludes incoming interreflection, atmosphere
-and thermal feedback. It does not claim total irradiance for general reflecting
-scenes or material lifetime.
+and thermal feedback and claims neither total irradiance for general reflecting
+scenes nor material lifetime.
 
 `scripts/verify_cad_spectral_cpu.py --runtime RUNTIME --output NEW_DIRECTORY`
 checks manufactured original facets in ten cases: three normal orientations,
 oblique incidence, translated geometry, full and partial occlusion, black/white
-optics and absent ageing data. Complete-scene projected-area power is checked
-independently under the unchanged `0.02` numerical gate. Its explicit development
-bridge mode is package-unqualified. Native original-point verification and
+optics and absent ageing data. It independently checks complete-scene
+projected-area power against the unchanged `0.02` numerical gate. The explicit
+development bridge mode is package-unqualified. Native original-point verification and
 sampling convergence are separate statuses; registered-source worker execution
 requires its own approved plan and qualification.
 
@@ -55,14 +55,14 @@ CAD source into its complete prepared scene. The resolver verifies the scene's
 content identity, unique whole-region assignments, known optics, complete STL
 records, source approvals and separated disjoint boxes; it rejects source-byte
 substitution. `examples/cad-spectral-transport.json` supplies a manufactured
-request with missing ageing deliberately retained. The descriptor maps directly
-to the qualified native triangle entrypoint. This source-binding foundation
-resolves into an independent version-17 CPU optical/bundle plan. That plan
-retains distinct-inode STL, BREP and geometric-context copies plus the original
-CAD approvals in the durable submission transaction. Subsequent source changes
-do not change acknowledged inputs, and interrupted unpublished copies are
-removed only while the original authorized source remains verifiable. Worker
-dispatch uses the operation-only CPU closure and read-only retained source tree.
+request that deliberately leaves ageing data missing. The descriptor maps
+directly to the qualified native triangle entrypoint; planning uses the verified
+source binding to produce an independent version-17 CPU optical/bundle plan.
+The durable submission transaction retains distinct-inode STL, BREP and
+geometric-context copies plus the original CAD approvals together. Later source edits cannot change acknowledged inputs. Recovery
+removes interrupted unpublished copies only while the original authorized
+source remains verifiable. The worker uses the operation-only CPU closure
+and read-only retained source tree.
 
 `harbor-cad cad plan-spectral-transport REQUEST.json` and the simulation-profile
 MCP `cad_plan_spectral_transport` return the same immutable plan and approval
@@ -82,10 +82,10 @@ approvals, packet metadata and numerical reductions. Manufactured receipt
 fixtures cannot establish native execution or sandbox qualification. Exact
 registered-source worker and lifecycle qualification remain separate gates.
 
-The complete approved v17 plan must leave 4 KiB inside the 64 KiB wire allowance
-for its request/approval envelope. Native three-seed facet receipts are artifacts:
-their reader uses the existing 256 KiB registered-JSON bound, independently of
-wire messages. Oversized files and symlinks refuse before numerical ingestion.
+The complete approved v17 plan must reserve 4 KiB of the 64 KiB wire allowance
+for its request/approval envelope. Native three-seed facet receipts are
+artifacts subject to the separate 256 KiB registered-JSON bound. The reader
+rejects oversized files and symlinks before numerical ingestion.
 
 ### Reading retained optical results
 
@@ -104,11 +104,11 @@ seed. For example:
 
 The view requires independently recorded execution and verified original
 packets. It retains facet order, original triangle and packet hashes, material
-and illumination provenance, units, complete prescribed history and the
-distinction between irradiance, power, dose and energy. Missing ageing leaves
-its channel absent. A seed has no physical timestamp; the view neither averages
-seeds nor introduces spatial or temporal interpolation. Queued, failed,
-unbound, modified or foreign-recipe jobs cannot produce verified optical views.
+and illumination provenance, units and full prescribed history. It distinguishes
+irradiance, power, dose and energy and omits the ageing channel when ageing
+inputs are missing. Seeds have no physical timestamps. The view never averages seeds or
+interpolates in space or time, and rejects queued, failed, unbound, modified
+or foreign-recipe jobs.
 
 `cad prepare-spectral-scene REQUEST.json` and MCP
 `cad_prepare_spectral_scene` (`cad`, `results`, `all`) verify a registered
@@ -118,8 +118,8 @@ and one provenance-backed assignment for **every** imported named region.
 The CLI and MCP use the same Rust worker; preparation opens no CAD document
 and changes no source artifacts or job state.
 
-The initial supported geometry is the existing top-level closed planar box
-scope. The report binds each region's original BREP/import evidence,
+Initial support covers top-level closed planar boxes. The report binds each
+region's original BREP/import evidence,
 science/execution/authorization identities and registered binary STL checksum.
 Whole-region material assignments cover every facet in its original order;
 face numbers and display colours supply no spectral material identity.
@@ -135,12 +135,12 @@ the retained original FreeCAD placement is provenance and is not applied again.
 
 Verification checks nondegenerate outward normals, unique facets, closed
 oriented two-facet edges, complete six-plane coverage, world bounds, surface
-areas and signed volume. No welding, gap healing or rounding repair is used.
-World bounds satisfy the explicit tolerance, which cannot weaken the original
+areas and signed volume without welding, gap healing or rounding repair.
+World bounds must meet the explicit tolerance, no looser than the original
 importer tolerance. Area and volume correspondence retain `1e-10` relative
-gates. Inputs whose original STL precision cannot satisfy those gates refuse;
-the source bytes remain available unchanged. This geometric assessment is
-independent of spectral numerical/convergence and physical validation.
+gates. The reader rejects inputs whose original STL precision cannot meet
+those gates, leaving source bytes unchanged and available. Geometry assessment
+is separate from spectral numerical/convergence checks and physical validation.
 
 ## Optical inputs and unknowns
 
@@ -157,8 +157,8 @@ ageing action leaves ageing readiness missing while retaining optical data.
 Known inputs produce `prepared_not_executed`. Neither status asserts an
 irradiance/dose solve, material lifetime, GPU execution or physical validation.
 The scene identity changes with material, association, original geometry or
-evidence changes. Triangle arrays stay in their registered source artifacts; the report
-contains their identities and aggregate geometric assessments.
+evidence changes. Triangle arrays stay in registered source artifacts; the
+report gives their identities and aggregate geometric assessments.
 
 [`examples/cad-spectral-scene.json`](../examples/cad-spectral-scene.json) is
 an explicit manufactured-material example with missing ageing data. Replace

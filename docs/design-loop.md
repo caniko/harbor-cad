@@ -1,11 +1,11 @@
 # Bounded design loop
 
-A design envelope turns one human approval into at most 32 ordinary immutable
-jobs. The loop proposes parameter candidates, materializes each candidate into
-existing execution plans, waits for those jobs, extracts declared scalar
-metrics and ranks the candidates. It never schedules or executes anything
-itself: every child is submitted through the worker's normal `submit` path
-(binding, staging, authority and shared admission unchanged) and keeps normal
+A design envelope authorizes at most 32 ordinary immutable jobs with one human
+approval. The loop proposes parameter candidates, materializes each candidate's
+plans from the templates, waits for its jobs, extracts declared scalar metrics
+and ranks candidates. It never
+schedules or executes jobs itself: children use the worker's normal `submit`
+path for binding, staging, authority and shared admission, and keep normal
 logs, cancellation, qualification and export.
 
 ```sh
@@ -30,39 +30,35 @@ The screen and audit commands are CLI-only.
 ### Supplied-metric screening
 
 `harbor-cad design screen FILE [--markdown]` scores supplied numbers only. It
-is a reference, not an execution gate: `qualified`, `envelope_validated` and
-`worker_executed` are always false, the scope is
-`supplied-metric-reference-only` and physical validation is `unqualified`. It
-does not validate an envelope, contact a worker, approve a plan or mutate
-product data. `examples/design-screen.json` is a synthetic four-candidate
-input, not product data.
+does not gate execution, validate envelopes, contact workers, approve plans or
+change product data. `qualified`, `envelope_validated` and `worker_executed`
+are always false, scope is `supplied-metric-reference-only` and physical
+validation is `unqualified`. `examples/design-screen.json` contains four
+synthetic candidates, not product data.
 
 Schema 1 takes `provenance`, maximin `terms`, declared `constraints`, boolean
-`gate_names` (an empty list if unused), named `candidates` and a `ledger`. It calls the shared
-maximin scorer: each term selects a distinct declared constraint metric with a
-finite positive weight, the reported objective is the negative smallest
-weighted normalized signed margin, and constraints left out of `terms` still
-decide feasibility. A failed constraint, a missing or non-finite selected
-metric, or a false or unknown gate leaves that candidate without a score.
-Infeasible and unknown rows have no selectable objective.
+`gate_names` (empty if unused), named `candidates` and a `ledger`. Each term
+specifies a distinct declared constraint metric and finite positive weight; the
+shared maximin scorer evaluates those terms. The objective is the negative smallest weighted
+normalized signed margin; constraints outside `terms` still decide feasibility.
+A failed constraint, missing or non-finite selected metric, or false or
+unknown gate leaves that candidate without a score. Infeasible and unknown rows have no selectable
+objective.
 
-`nominal_winners` compares displayed values at 12 decimal places. That is a
-display tie only; raw engine scores and hard-feasibility comparisons keep full
-precision and are never re-ranked by the rendering. `--markdown` renders the
-already-computed report directly, so its numbers are the report's numbers, not
-a second calculation. `input_digest` is the SHA-256 of the canonical typed
-request, not of the raw file bytes and not an approval.
+`nominal_winners` compares displayed values at 12 decimal places. Ties affect
+display only: raw scores and hard-feasibility comparisons keep full precision
+and rank. `--markdown` renders the computed report without recalculating.
+`input_digest` is the SHA-256 of the canonical typed request, not the raw
+file bytes or an approval.
 
-The ledger counts `2^axes` distinct corners, one additional baseline only when
-it is not already a corner, distinct search points, fidelity reruns and
-repeats. Search points must not duplicate corners, the baseline or each other;
-deliberate reruns go in `repeats`. `total` must fit the proposed
-`max_evaluations`; `budget_spare` is room within that proposed cap, while
-`hard_cap_headroom` is the engine's 32-evaluation cap above it.
-`estimated_artifact_bytes` is the per-evaluation estimate times the whole
-proposed `max_evaluations`; a null estimate reports unknown and makes no plan
-demand. The estimate is compared with the supplied `max_artifact_bytes`; no
-body-size cap is supplied, so the report cannot bound a printable body.
+The ledger counts `2^axes` distinct corners, the baseline if not a corner,
+distinct search points, fidelity reruns and repeats. Search points cannot
+duplicate corners, baseline or each other; put deliberate reruns in `repeats`.
+`total` must fit the proposed `max_evaluations`. `budget_spare` is room
+within that cap; `hard_cap_headroom` is room above it to the engine's cap of 32. `estimated_artifact_bytes` is the per-evaluation estimate multiplied by the
+full `max_evaluations`; that byte product is compared with `max_artifact_bytes`.
+A null estimate reports unknown and makes no plan demand. This report has no
+body-size cap and cannot bound a printable body.
 
 ### Archive/XML inventory
 
@@ -79,22 +75,20 @@ XML parsing. DTDs are refused; the root must be `Document` with exactly one
 `Objects` declaration and at least one typed object. Any other archive, XML or
 extractor failure is an error, never a partial inventory.
 
-The before/after source hash catches a file that changes during the read, but
-it does not defeat a swap-and-restore (ABA) race and is not an adversarial
-atomic snapshot. The source must remain externally stable for the audit; the
-inventory is a point-in-time observation of that stable file.
+The before/after source hash detects changes during the read but cannot defeat
+a swap-and-restore (ABA) race. The point-in-time inventory requires an
+externally stable source; it is not an adversarial atomic snapshot.
 
 ## Approval model
 
-The approval digest is the SHA-256 of the canonical envelope JSON, computed
-exactly like a plan approval. The worker additionally binds its effective
-policy and host profile. Before any intent is written, the lowest-corner plan
-of every template set passes the ordinary submission checks. A durable SQLite
-intent (`designs`) binds the envelope and profile digests; each candidate row
-(`design_candidates`) is written before its children are submitted. Child
-idempotency keys derive from the design UUID, envelope digest, candidate index
-and template role, so a crash or restart resubmits nothing twice. The same key
-with a changed envelope or profile is an idempotency conflict.
+As with plan approval, the digest is the SHA-256 of canonical JSON (here, the
+envelope). The worker also binds its effective policy and host profile. It
+writes no durable SQLite intent (`designs`) until every template set's
+lowest-corner plan passes ordinary submission checks; that intent binds the
+envelope and profile digests. It writes each `design_candidates` row before submitting
+its children. Child keys derive from design UUID, envelope digest, candidate
+index and template role to prevent duplicates on crash or restart. Reusing a
+key with a changed envelope or profile is an idempotency conflict.
 
 ## Envelope (schema 1)
 
@@ -125,14 +119,13 @@ with a changed envelope or profile is an idempotency conflict.
 
 ## Templates
 
-A template is a complete existing plan JSON. Any object
-`{"$param": NAME}` or `{"$param": NAME, "unit": UNIT}` is replaced: continuous
-parameters become `{"value": v, "unit": param.unit}` Quantities, categorical
-parameters become the chosen string. Substitution is strict: unknown
-placeholders, extra placeholder keys and unit mismatches reject, and every
-parameter must be used by a template or a metric source. Each resolved plan
-must pass the unchanged `ExecutionPlan` validation under the effective policy;
-a wrong physical dimension is rejected by the plan's own unit conversion.
+A template is a complete existing plan JSON. Substitution replaces
+`{"$param": NAME}` or `{"$param": NAME, "unit": UNIT}` with
+`{"value": v, "unit": param.unit}` Quantities for continuous parameters or the
+chosen string for categorical ones. It rejects unknown placeholders, extra
+placeholder keys and unit mismatches. Every parameter must appear in a template
+or metric source. Resolved plans must pass unchanged `ExecutionPlan` validation
+under the effective policy; the plan's own unit conversion rejects wrong dimensions.
 
 `{"$param": NAME, "si": DIMENSION}` emits the bare SI number instead, for plan
 fields without a unit (`convection_w_m2_k`, `temperatures_k`); a wrong dimension
@@ -161,46 +154,40 @@ A chained child is a planning request instead of a plan:
 }
 ```
 
-`plan_request` is a worker request whose `operation` is on the allowlist
+`plan_request` is a worker request with an `operation` from
 `design::CHAIN_OPERATIONS`: `plan`, `plan_thermal_reference`,
 `plan_cad_variant`, `plan_cad_mesh`, `plan_fem_imported`, `plan_cad_solid_mesh`
-and `plan_enclosure_thermal`. Other operations
-are refused when the envelope is validated. `after` names an earlier role in
-the same set; without it the request is planned as soon as the candidate is
-created. `{"$job": ROLE}` becomes the job id of an upstream role (`after` or its
-own upstream chain), and `{"$job": ROLE, "artifact": A, "pointer": P[, "unit": U]}`
-becomes a finite number read from that job's registered, checksum-verified
-JSON artifact. `{"$metric": METRIC[, "si": DIMENSION]}` becomes a metric
-(in its declared unit) computed from the upstream roles' job metrics plus the
-parameter, declared, sourced and provider metrics, at screen semantics (a
-derived request sees only upstream results); unknown refuses the request.
-Derivation binds only upstream (after-chain) jobs, so it is reproducible.
-Validation substitutes dummy upstreams and checks the request schema, the
-allowlist and the placeholders.
+and `plan_enclosure_thermal`. Envelope validation substitutes dummy upstreams
+and checks the request schema, allowlist and placeholders. `after` names an
+earlier role in the same set; omit it to plan at candidate creation.
+`{"$job": ROLE}` resolves to an upstream job ID (`after` or its ancestors);
+`{"$job": ROLE, "artifact": A, "pointer": P[, "unit": U]}` reads a finite
+number from that job's registered, checksum-verified JSON artifact.
+`{"$metric": METRIC[, "si": DIMENSION]}` resolves a metric in its declared unit,
+using screen semantics: upstream job metrics plus parameter, declared, sourced
+and provider metrics. If the metric value is unknown, the worker refuses the
+request. Binding only after-chain jobs makes derivation reproducible.
 
-When `after` has succeeded, the worker's design advance resolves the request
-and calls the same `dispatch` that the CLI and MCP planning calls use. Planning
-logic is not duplicated, and authority requirements are unchanged. The derived
-plan must pass the unchanged `ExecutionPlan::validate()` under the effective
+Once `after` succeeds, the worker resolves the request through the same
+`dispatch` as CLI and MCP planning, with the same authority requirements. The
+derived plan must pass unchanged `ExecutionPlan::validate()` under the effective
 policy and stay within the template's approved `max_artifact_bytes`. That
 allowance must cover the planner's conservative output estimate
 (`estimates::minimum`): a five-region sheet variant needs 464 MiB plus its
 copied document and regions, so the enclosure examples approve 512 MiB.
-It is then submitted through the ordinary `Submit` path, with `submission_binding`,
-staging and admission all unchanged. The envelope digest approves the request.
-The concrete plan is bound by an idempotency key over (design, envelope
-digest, candidate index, role, upstream job id), and the candidate row records
-its plan digest and upstream job before it is submitted. After a restart the
-plan is derived again by the same key and must match the recorded digest.
+The envelope digest approves the request. Before ordinary `Submit` (unchanged
+`submission_binding`, staging and admission), the worker binds the concrete
+plan by an idempotency key over design, envelope digest, candidate index, role
+and upstream job id, and records the plan digest and upstream job in the
+candidate row. After restart, re-derivation by the same key must match the recorded digest.
 
-If the upstream job fails, is cancelled or is interrupted, the dependents are
-never submitted. The same applies when the request is refused (for example a
-missing declared input, a geometry outside an operation's allowlist, or an
-oversized allowance). The child is recorded as `blocked` with the reason, and
-its metrics stay unknown. A host-capability refusal (`unqualified`, such as a
-worker without authority for native planning) fails the design. The CI-runnable
-example of a chain is two analytical `plan` stages, where the second reads the
-first job's `validation.json` (`tests/design.rs`).
+The worker never submits dependents after upstream failure, cancellation,
+interruption or request refusal (e.g. missing declared input, geometry outside
+the allowlist or oversized allowance). It records the child as `blocked` with
+the reason and leaves metrics unknown. A host-capability refusal (`unqualified`,
+e.g. no authority for native planning) fails the design. The CI-runnable chain
+in `tests/design.rs` uses two analytical `plan` stages; the second reads the
+first job's `validation.json`.
 
 ## Metrics
 
@@ -245,42 +232,38 @@ pane as the CAD recompute built it, not a simulation result. Missing bounds or
 a non-positive extent give an unknown value.
 
 `max_supported_pcb_power_w` (W, `estimated`) is the swept PCB dissipation a
-candidate supports at the hot point. With radiation off or linearized (its
-lower bound is a constant film) and constant films and solar, the steady
-model is linear, so nodal temperatures are affine in power.
-Two solves at `pcb_power_low_w` and `pcb_power_high_w` give per-criterion
-chords. The criteria are the PCB peak and the internal air against
+candidate supports at the hot point. With radiation off or linearized (a
+constant-film lower bound) and constant films and solar, the steady model is
+linear and nodal temperatures are affine in power. Solves at `pcb_power_low_w`
+and `pcb_power_high_w` give separate chords: the PCB peak and internal air against
 `component_max_temperature_k` (components sit between them), and the housing
 peak against the route material's conservative service maximum less
-`housing_margin_required_k`. They are kept separate because each is
-(near-)affine while their maximum switches branch. A peak is a maximum over
-nodes and therefore convex, so the chord is an upper bound inside the swept
-interval, which makes the result conservative. The result is the smallest
-power at which a chord reaches its limit, clamped to the high power. It is
-unknown when the low power already exceeds a limit or a temperature does not
-rise with power. Metric names are unprefixed for the low solve, `hi_` for the
-high one and `check_` for verification. On the refine tier, a third solve at
-that power (planned through `$metric`) must match the chords within 0.5 K
-(`AFFINITY_TOLERANCE_K`), otherwise the metric is unknown. Providers see the
-candidate's fidelity through `MetricProvider::evaluate_at`.
+`housing_margin_required_k`. Each criterion is (near-)affine; their maximum
+switches branch. A nodal maximum is convex, so its chord conservatively
+bounds it from above within the sweep. Take the lowest power at which any
+chord reaches its limit, capped at the high power. The result is unknown if
+low power already exceeds a limit or a temperature fails to rise with power.
+Metrics have no prefix for low, `hi_` for high and `check_` for verification.
+On the refine tier, a third solve at that power (planned through `$metric`)
+must match the chords within 0.5 K (`AFFINITY_TOLERANCE_K`) or the metric is
+unknown. Providers get candidate fidelity through `MetricProvider::evaluate_at`.
 
 A missing metric (failed, cancelled or interrupted child, absent artifact,
 provider error) is unknown. Unknown constraints never pass.
 
 ## Proposer
 
-Deterministic and seeded; no surrogate model. For each categorical
-combination it screens `2d+1` Latin-hypercube points snapped to the grid
-(fewer when combinations would exceed the budget). It then runs multi-start
-pattern searches from the screening points, ranked feasibility-first (unknown
-points never start one). Up to three starts split the remaining screen budget
-in cumulative equal quotas, but only as many as can each afford a convergence
-check: one compass poll per level down to the step floor plus the floor's
-diagonals, `2d(levels + d − 1)` polls. A start that converges early passes its
-rest on, and further ranked points start once the first ones converge. Each
-search is an opportunistic compass poll. Steps start at an eighth of the range
-(about half a screening cell), are kept after an improvement and halved after a
-failed poll. At the step floor the poll order is compass, edge-following, then
+The proposer is deterministic and seeded, without a surrogate. It screens
+`2d+1` grid-snapped Latin-hypercube points per categorical combination, fewer
+if over budget. Then it starts pattern searches from screened points in
+feasibility-first order, excluding unknown points. Up to three starts divide
+the remaining screen budget in cumulative equal quotas, limited to however
+many can afford a convergence check: one compass poll per level through the
+step floor plus floor diagonals, `2d(levels + d − 1)` polls. Early convergence
+passes unused budget on; further ranked points start once the first starts
+converge. Each search polls the compass opportunistically. Steps start at
+one eighth of the range (about half a screening cell), stay after improvement
+and halve after an unsuccessful poll. At the floor, poll compass, edge-following, then
 pairwise diagonals. The edge step follows an active constraint. For an
 infeasible unit poll `c ± e_i`, it takes an axis `j` whose unit poll raised the
 minimum margin and walks the line `c ± e_i + t·e_j` by a secant on the known
@@ -288,10 +271,9 @@ margins (regula falsi once a feasible point brackets it). It proposes the first
 grid point predicted feasible. Remaining budget then refines the top-k screened
 candidates.
 
-Every proposal is a pure function of the envelope and the stored candidates.
-Each search is replayed over the evaluated points, and each evaluated point is
-charged to the first search that visits it. A restarted worker therefore
-regenerates the same sequence, and no point is proposed twice
+Proposals are a pure function of the envelope and stored candidates. The
+worker replays searches over evaluated points, charging each point to its
+first visitor. Restart regenerates the sequence without proposing a point twice
 (`proposals_regenerate_from_persisted_history_after_restart`). A design whose
 searches do not all converge ends `budget_exhausted` rather than `completed`.
 
@@ -311,12 +293,12 @@ brute-force grid optimum
 | single-start compass (trunk `c8a66b5`) | 27.7 %    | 5.3 %      | 6/40          |
 | multi-start + edge-following           | 11.7 %    | 0 %        | 34/40         |
 
-Most of the gain comes from the edge step and the finer first level. On this
-2-D example only one start fits a convergence check, so later starts run only
-after the first search converges. Forcing three equal splits trims the worst
-gap (9.6 %) but loses the rest: median 2.1 %, 5/40 exact, and the bowl no longer
-converges, because each start stops before the step floor. All six misses run
-out of budget while still following the boundary.
+The edge step and the finer first level account for most of the gain. Only one
+start fits a convergence check in this 2-D example; later starts wait for it
+to converge. Forcing three equal splits cuts the worst gap (9.6 %) but worsens
+the median (2.1 %) and exact count (5/40). The bowl no longer converges because
+each start stops before the step floor. All six misses exhaust the budget
+while still following the boundary.
 The unconstrained bowl still converges exactly for all 24 seeds. Swap for a
 surrogate if the budget binds.
 
@@ -326,51 +308,49 @@ evaluated identically; resubmitting an already screened point returns it.
 
 ## Loop driver and limits
 
-The worker advances running designs after each reconcile: it resubmits any
-missing child by key, extracts metrics when all children are terminal and
-proposes the next candidate only when nothing is pending. A design ends as
+After each reconcile, the worker advances running designs only: it resubmits
+missing children by key, extracts metrics once all children are terminal and
+proposes only when nothing is pending. A design ends as
 `completed`, `budget_exhausted`, `wall_time_exhausted`,
 `artifact_budget_exhausted` or `failed` (non-transient error, recorded).
 `design status` reports iterations, metrics, feasibility, incumbent, feasible
-set, a two-objective Pareto set and budget use. The Pareto set is objective
-vs minimum constraint margin, or, with `pareto_metric`, objective vs that
-metric (maximized) over candidates that satisfy every constraint on other
-metrics. A constraint on the Pareto metric itself does not remove a point, so
-the set still shows the trade-off when nothing meets that limit; each point's
-`feasible` says whether all constraints hold. `design export` repeats it as
-`{index, fidelity, objective, value, feasible}` points and lists every
-evaluated candidate (parameters, metrics, standing) under `candidates`.
-`design export` reports the
-winner, its child job IDs and labels each constraint `simulated`, `calibrated`/`estimated` (provider),
-`prescribed` (parameter, declared input or the `window_area_m2` provider), `measured` (correlation) or
-`unknown`. Its `requirements` list names the product requirements (for
-example a board construction) that the data entries of the winner's resolved
-`sourced` inputs declare in an explicit `requirement` field (see
-[design conditions](design-conditions.md)); the winner's results hold only for
-a product that meets them. When the objective minimizes a correlation metric, the winner also
-carries `calibration` entries labelled `calibrated`, with the approved
+set, two-objective Pareto set and budget use. The Pareto axes are objective and
+minimum constraint margin, or objective and the maximized `pareto_metric`.
+With the latter, candidates must meet all constraints on other metrics; a
+constraint on the Pareto metric itself does not remove a point, so the set still
+shows trade-offs even when none meets the Pareto metric's limit. `feasible`
+says whether each point meets all constraints. `design export`
+includes `{index, fidelity, objective, value, feasible}` points and all
+evaluated `candidates` (parameters, metrics, standing). It reports the winner
+and its child job IDs and labels constraints `simulated`, `calibrated`/`estimated`
+(provider), `prescribed` (parameter, declared input or `window_area_m2` provider),
+`measured` (correlation) or `unknown`. Its `requirements` list contains the
+product requirements declared in the `requirement` fields of data entries for
+the winner's resolved `sourced` inputs (e.g. board construction; see
+[design conditions](design-conditions.md)). The winner's results hold only for
+products meeting them. When the objective minimizes a correlation metric, the
+winner carries `calibration` entries labelled `calibrated` with the approved
 measurement path and test provenance.
 
 ## Enclosure and calibration examples
 
-`examples/design-enclosure.json` covers the outdoor enclosure pilot. Its
-continuous parameters are wall, fin count, fin height, length, height and the
-lid window aperture (`window_width` along the length, `window_height` along
-the width, 5 mm steps) on manufacturing grids. The wall starts at 3.5 mm, the fixture's
-groove_width + 1.5 mm rim precondition (see [CAD variants](cad-variants.md)),
-so no evaluation is spent on a wall the planner refuses. The window's lower
-bounds (40 × 25 mm) are a placeholder minimum viewing aperture, an
-operator-adjustable product requirement to replace with the product's real
-minimum. Its upper bounds (145 × 115 mm) come from the window precondition at
-the worst corner (180 mm length, 150 mm width, 6 mm wall), so no grid window
-is refused. The full geometric range stays in the screen because the
-objective rewards large panes: the cavity solar deposit scales with the same
-area, so the search trades it against supported power. Its single categorical `route` lists only compatible
+`examples/design-enclosure.json` models the outdoor enclosure pilot. Its
+continuous parameters — wall, fin count, fin height, length, height and lid
+window aperture — vary on manufacturing grids (`window_width` along length, `window_height` along
+width, 5 mm steps). The 3.5 mm wall floor follows the fixture's
+groove_width + 1.5 mm rim precondition (see [CAD variants](cad-variants.md)), avoiding
+planner refusals. Replace the placeholder aperture floor (40 × 25 mm) with
+the actual product minimum. The ceiling (145 × 115 mm) follows the window
+precondition at the worst corner (180 mm length, 150 mm width, 6 mm wall),
+keeping every grid window admissible. The screen keeps the full geometric
+range: larger panes improve the objective but increase cavity solar deposit
+in proportion to area, trading against supported power. The only categorical
+parameter, `route`, lists compatible
 `MATERIAL__PROCESS__FINISH` triples (process and finish `compatible_materials`
 in `data/processes.json` and `data/finishes.json`; `tests/design.rs` checks
 each): white and RAL 7035 powder coat on CNC 6061-T6 and on laser/brake
-5052-H32, and black-pigment MJF PA12. No evaluation is spent on a refused
-route × finish pair. The screen chain is `variant` (`plan_cad_variant` of the
+5052-H32, and black-pigment MJF PA12. This avoids refused route × finish
+pairs. The screen chain is `variant` (`plan_cad_variant` of the
 enclosure fixture's `Params` sheet, with all five thermal regions) → `mesh`
 (`plan_cad_solid_mesh`, a conformal tetrahedral mesh of `gasket`, `housing`,
 `lid`, `pcb` and `window`, 4 mm) → `thermal_lo` and `thermal_hi`
@@ -451,13 +431,12 @@ statement starts with `SYNTHETIC`. Both enclosure envelopes need one worker
 whose native runtime carries the FreeCAD importer, the Gmsh solid mesher and
 the CalculiX stage: the `runtime-enclosure-design-worker` package.
 
-Calibration needs no extra command. `examples/design-calibrate.json` is an
-envelope whose parameters are the uncertain inputs (film coefficient and
-conductivity of the synthetic plane-wall thermal reference, planned through
-`plan_thermal_reference` with `si` placeholders). Its objective is a
-`correlation` metric against a measured CSV. Replace the spec, probe map, CSV
-and test provenance with the real test article. The calibrated values hold only
-for that rig, test and sensor placement.
+Calibration needs no extra command. `examples/design-calibrate.json`
+parameterizes the uncertain film coefficient and conductivity of the synthetic
+plane-wall reference via `plan_thermal_reference` and `si` placeholders. Its
+objective is a `correlation` metric against a measured CSV. Use the real test
+article's spec, probe map, CSV and test provenance. Calibrated values hold
+only for that rig, test and sensor placement.
 
 Process success is not physical validation. Simulated constraints inherit
 only their child jobs' numerical scope. The `design init` envelope is a

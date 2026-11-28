@@ -2,8 +2,8 @@
 
 Baseline: `d9aff76f71f7bd6b06ec54d1fad277271d1a0516`, branch
 `implementation/local-worker`. This ledger records scoped evidence and remaining
-acceptance work against [the implementation specification](implementation-spec.md).
-Recorded qualification does not qualify a changed runtime or another host.
+acceptance work for [the implementation specification](implementation-spec.md).
+Qualification does not carry over to changed runtimes or other hosts.
 
 ## Baseline verification — 2026-10-06
 
@@ -11,8 +11,8 @@ Recorded qualification does not qualify a changed runtime or another host.
   source-bound presentation implementation; Rust tests, Clippy `-D warnings`,
   locked build, formatting, Ruff and 35 Python cases.
 - `treefmt -C <repository> --config-file <repository>/treefmt.toml`: passed.
-- Compatible pinned Simit `init ci --check --diff`: passed. Hosted CI remains
-  unexecuted because work is local.
+- Compatible pinned Simit `init ci --check --diff`: passed. Local work only;
+  hosted CI did not run.
 - `flake.lock` SHA-256:
   `c82b720484076521ba2a59ca4bf891873b69971a0c9766bd7f58c181d403a807`.
 - `Cargo.lock` SHA-256:
@@ -22,17 +22,17 @@ Recorded qualification does not qualify a changed runtime or another host.
 
 ## Requirement map
 
-Post-P1b local verification also passes the complete CPU gate with 39 Python
+Post-P1b local verification passes the full CPU gate: 39 Python
 cases, strict version-3 frame approvals, copied-frame/time/dimension checks,
-source-loss orphan preservation and concurrent admission bootstrap. Bundled
-SQLite is upgraded to 3.53.2 through rusqlite 0.40.2 to include the upstream
-WAL-reset fix; updated `Cargo.lock` SHA-256 is
+source-loss orphan preservation and concurrent admission bootstrap. rusqlite
+0.40.2 brings bundled SQLite to 3.53.2 with the upstream WAL-reset fix.
+Updated `Cargo.lock` SHA-256:
 `cebcbe7034f99fd0bbd82cbb7cda0df6630e01dff47603abaf8fc3ca010148f8`.
-Generated CI drift check passes. Packaged candidate evaluation reached the
-600-second wait limit while another Canix operation owned the host guard; no
-lease bypass or resource override was used.
+Generated CI drift check passes. Packaged candidate evaluation hit the
+600-second wait limit behind another Canix operation's host guard, with no
+lease bypass or resource override.
 
-Subsequent guarded evaluation and one-job/two-core realization completed for
+Guarded evaluation and one-job/two-core realization then completed for
 `6ec1289df74593d682c71690f71b9f53136a863f`. The packaged P1 qualifier passed
 CLI/MCP retained-field rendering and independent registered-frame VAAPI video,
 including direct source/frame mutation before/after acknowledgment and
@@ -45,47 +45,46 @@ separate native build and hardware qualification remain in progress.
 Job-scoped `qualify --job` and results-profile MCP `qualification_report` now
 inspect checksummed historical receipts and immutable execution/device/source
 identities. They distinguish recorded execution from reported numerical checks
-and leave current-runtime qualification/physical validation unpromoted.
+without promoting current-runtime qualification/physical validation.
 
-An independent locked Gmsh/CalculiX CPU candidate now implements synthetic
+The independent locked Gmsh/CalculiX CPU candidate implements synthetic
 steady conduction/Fourier flux and free-expansion reference decks, semantic
 planar face predicates, positive-Jacobian/volume correspondence and complete
-native field parsing. Its source/manual APIs are inspected and parser/selector
-rejection tests pass. The exact native references and version-5 CLI/MCP worker
-integration now pass their separate gates; see
+native field parsing. Its source/manual APIs were inspected; parser/selector
+rejection tests pass. Exact native references and version-5 CLI/MCP worker
+integration pass separate gates; see
 [FEM reference scope](fem-references.md) and [exact evidence](evidence/fem-cpu.json).
-Static solver parameters retain no invented physical-time mapping.
+Static solver parameters have no invented physical-time mapping.
 
-The independent version-6 prescribed transient thermal path is implemented:
-CLI/MCP planning binds explicit SI histories/material domains/provenance,
-native solver substeps and independent physical output times. Its CPU-only
-worker policy mounts an operation-specific closure and requires conservative
-authority-backed admission. The complete CPU gate now passes with 66 Python
+The independent version-6 prescribed transient thermal path binds explicit SI
+histories/material domains/provenance, native solver substeps and independent
+physical output times in CLI/MCP plans. Its CPU-only worker policy mounts an
+operation-specific closure and requires conservative authority-backed admission.
+The full CPU gate passes 66 Python
 cases, including legacy/schema/gate rejection and imported geometry/origin
 contracts. `thermal-native-5` passed eight native solves, nine pre-output
-rejections and separate spatial/time assessments at the recorded exact package;
-the first worker attempt rejected a CPython cache entry before solving. The
-bytecode-repaired native package passed `thermal-native-6`; a one-CPU timeout
-in `thermal-worker-2` led to a fresh explicit two-CPU `thermal-worker-3`, which
-passed CLI/MCP, raw-field/energy checks, exports, restart/idempotency, forced
-complete-tree death, cancellation and final release. Exact evidence is in
+rejections and separate spatial/time assessments at the recorded exact package.
+The first worker attempt rejected a CPython cache entry before solving.
+`thermal-native-6` passed after bytecode repair. After the one-CPU timeout in
+`thermal-worker-2`, a fresh, explicitly two-CPU `thermal-worker-3` passed
+CLI/MCP, raw-field/energy checks, exports, restart/idempotency, forced
+complete-tree death, cancellation and final release. See
 [thermal evidence](evidence/thermal-cpu.json).
 
-The updated complete CPU gate passes 103 Rust tests and 44 Python cases,
-Clippy with warnings denied, locked build, Treefmt and Ruff. New systemd jobs
+The updated CPU gate passes 103 Rust tests, 44 Python cases, Clippy with warnings
+denied, locked build, Treefmt and Ruff. New systemd jobs
 verify effective kernel controls before native launch and retain aggregate
-process-tree RAM peaks/CPU usage through orderly completion; abrupt kills have
-explicitly absent final peak records. Packaged effective-control and B2 native
-qualification are still pending.
+process-tree RAM peaks/CPU usage through orderly completion. Abrupt kills
+explicitly lack final peak records. Packaged effective-control and B2 native
+qualification remain pending.
 
 The guarded filter build from `06b018a8aaae754353acbd3d11a32bb3cf2e4877`
-successfully compiled the pinned Kokkos, VTK/Viskores and native HIP adapter.
-This establishes a build, not native numerical/device qualification. The
-subsequent scalar-label/direction guards and latest runner must be realized
-before their exact-package qualification.
+compiled pinned Kokkos, VTK/Viskores and the native HIP adapter. This is build
+evidence, not native numerical/device qualification. Exact-package qualification
+requires realizing the later scalar-label/direction guards and latest runner.
 
-CAD-facing `cad inspect|regions|export` and MCP `cad_submit`/`cad_regions` now
-use the same approved worker jobs. Region views are bounded/checksummed and bind
+`cad inspect|regions|export` and MCP `cad_submit`/`cad_regions` share approved
+worker jobs. The bounded/checksummed region views bind
 the succeeded native CAD stage, original science/execution and placement units.
 The CAD profile can submit its own inspection DAG and read durable status/logs;
 foreign plans and receipts reject. Ordinal face identities, controlled variants
@@ -140,43 +139,43 @@ runtime roots end at zero. See [exact scoped evidence](evidence/numerical-filter
 
 ### Native CAD copies and material triangles — 2026-10-08
 
-Local commits `e0c3322` and `f8605ed` deliver v16 immutable controlled native
-box copies and the opt-in reimport/lifecycle campaign. `46f7434` repairs that
-campaign's shared MCP call and original inspection plan-only response. Gate 20
+Local commits `e0c3322` and `f8605ed` add v16 immutable controlled native
+box copies and the opt-in reimport/lifecycle campaign. `46f7434` fixes its
+shared MCP call and original inspection plan-only response. Gate 20
 passes complete Rust/Clippy/locked build and 186 Python cases; gate 21 passes
 all 189 Python cases and a real stdio client against the Rust worker. The
-campaign API regression now covers the CAD-copy entrypoint before native work.
+campaign API regression covers the CAD-copy entrypoint before native work.
 
-Builds 62 and 63 retain independent evaluation-lock refusals at
-`/run/lock/canix/nix-eval.lock`, owned by pid `2395140` running the separate
-secret-manager reconciliation. They realize no selected package. New v16
+Builds 62 and 63 retain separate evaluation-lock refusals at
+`/run/lock/canix/nix-eval.lock`, held by pid `2395140` for secret-manager
+reconciliation. Neither realized a selected package. New v16
 native importer/reimport/owned-lifecycle and repaired atmosphere/registered
 transport qualification remain pending matching production packages.
 
-The source-bound spectral preparation slice binds explicit optical materials to
-every named original binary STL region. It verifies original facet order,
+Source-bound spectral preparation binds explicit optical materials to each
+named original binary STL region. It checks original facet order,
 Float32-to-SI precision, oriented closed topology and all six planar box
-surfaces with unchanged `1e-10` volume/area gates. Known opaque Lambertian
-response must close explicit reflectance plus absorptivity within `1e-12` at
-every wavelength; missing optical/ageing data remains missing. Preparation
-does not open a CAD document, mutate source artifacts or assert transport.
+surfaces at unchanged `1e-10` volume/area gates. For known opaque Lambertian
+response, explicit reflectance plus absorptivity must close within `1e-12` at
+each wavelength; missing optical/ageing data stays missing. Preparation does
+not open a CAD document, mutate source artifacts or assert transport.
 See [source-bound spectral scenes](cad-spectral-scenes.md).
 
 Gate 22 passes complete Rust tests, strict Clippy, locked build, Treefmt and
-pinned Simit drift. Its retained failed Python assertion was a missing binary
-attribute in the new client fixture; after that focused correction gate 23
-passes all 191 Python cases, including generated Rust schema and real CLI/stdio
+pinned Simit drift. The retained Python assertion failure came from a missing
+binary attribute in the new client fixture. With that fixed, gate 23 passes
+all 191 Python cases, including generated Rust schema and real CLI/stdio
 MCP refusal parity. Manufactured geometry fixtures establish contracts only;
 native material-tagged surface transport remains unqualified.
 
-Coupled-history sampling and moisture assessment now require an explicit
+Coupled-history sampling and moisture assessment require an explicit
 `thermal_stage` index for each approved v11 block. Standalone request/report
-serialization stays unchanged. Selection binds that block's exact native DAT,
-complete mesh/history, execution and numerical evidence; all original times and
+serialization is unchanged. Selection binds that block's exact native DAT,
+complete mesh/history, execution and numerical evidence. All original times and
 nodes are rechecked before source-temperature/whole-surface reads. Source gate
 24 passes complete Rust tests, strict Clippy, locked build, Treefmt, pinned Simit
-drift and 192 Python cases. The dedicated closed-original CLI/MCP query campaign
-requires separate matching-package evidence; see [result queries](results.md).
+drift and 192 Python cases. Closed-original CLI/MCP queries need separate
+matching-package campaign evidence; see [result queries](results.md).
 
 The guarded `c8-7/coupled-results` source diagnostic passes 12 two-node reports,
 216 full-surface moisture assessments and 28 refusals against both closed native
@@ -184,29 +183,29 @@ coupling jobs. Source bytes and database job/event/artifact counts remain
 unchanged; the source-built query package stays unqualified. Independently,
 `c8-8/native-transport` passes nine manufactured angular-reference cases and 27
 seed observations with the exact immutable Mitsuba runtime and operation
-sandbox. This qualifies that native reference scope; libRadtran execution,
+sandbox. Qualification covers this native reference only; libRadtran execution,
 registered-source workers, convergence, GPU and physical validation remain
 separate gates. See [exact scoped evidence](evidence/native-angular-and-coupled-queries-20261008.json).
 
-The direct-only material-tagged triangle native candidate now consumes each
-original facet with explicit native Float32 geometry-rounding and BSDF checks,
-retains complete native source/normal/visibility packets, and reduces original
-areas into separate incident/absorbed/outgoing-reflected power and prescribed
-dose. Unknown ageing stays absent; unknown optics refuse execution. Geometry and
-packet mutation regressions preserve the original `1e-10` geometry and `0.02`
-numerical gates. Its independent ten-case native qualifier and operation-only
-Nix outputs are implemented. Matching-package native execution, registered-source
+The direct-only native material-tagged triangle candidate consumes every
+original facet and checks its native Float32 geometry-rounding and BSDF, retains complete
+native source/normal/visibility packets, and reduces original areas into separate
+incident/absorbed/outgoing-reflected power and prescribed dose. Unknown ageing
+stays absent; unknown optics block execution. Geometry and packet mutation
+regressions keep the original `1e-10` geometry and `0.02` numerical gates.
+The independent ten-case native qualifier and operation-only Nix outputs are in
+place. Matching-package native execution, registered-source
 worker approval/lifecycle, sampling convergence and interreflection remain
 separate unqualified capabilities; see [native triangle reference](cad-spectral-scenes.md).
 
-The complete source gate 26 passes Rust tests, strict Clippy, locked build,
+Source gate 26 passes all Rust tests, strict Clippy, locked build,
 Treefmt/Ruff and 196 Python tests. Gate 25 retains the qualifier's missing
 explicit subprocess check argument as an independent lint failure; its Nix
 syntax and pinned Simit drift checks passed before that failure.
 
-Build 68 and the guarded `c8-5/variants` campaign qualify controlled CAD-copy
-execution and material-triangle preparation at their exact immutable package
-scope. Both origin/translated variants preserve original documents and placement,
+Build 68 and guarded `c8-5/variants` qualify controlled CAD-copy execution and
+material-triangle preparation only for the exact immutable packages. Both
+origin/translated variants preserve original documents and placement,
 pass native reimport and CLI/MCP preparation/substitution checks, and survive
 worker restart. Separate cancellation and forced-service-death jobs preserve
 terminal idempotency and release owned trees, roots and canonical reservations.
@@ -215,36 +214,35 @@ inspections, two variants, two reimports), one cancelled and one failed job.
 Material preparation remains `prepared_not_executed` for optical transport.
 See [CAD native evidence](evidence/cad-variants-native-20261008.json).
 
-The guarded `c8-9/coupled-results` campaign then passes the same 12 original
+Guarded `c8-9/coupled-results` then passes the same 12 original
 history samples, 216 complete-surface moisture assessments and 28 refusals with
 the exact build-68 CLI/MCP packages. Native source bytes and database counts
 remain unchanged. Independently, `c8-10/native-optical` passes ten direct-only
 triangle source-diagnostic cases and 30 seeded observations; the maximum
 complete-scene projected-area power error is `0.013427734375 < 0.02`. The optical
-source overlay remains package-unqualified. Both reports and resource peaks are
-retained in [query and triangle evidence](evidence/coupled-queries-and-triangle-diagnostic-20261008.json).
+source overlay remains package-unqualified. [Query and triangle evidence](evidence/coupled-queries-and-triangle-diagnostic-20261008.json)
+retains both reports and resource peaks.
 
-The exact build-69 native triangle package then passes all ten manufactured
-cases and 30 observations in guarded `c8-11/native-optical`, with the same
+Exact build 69's native triangle package then passes all ten manufactured cases
+and 30 observations in guarded `c8-11/native-optical`, at the same
 `0.013427734375 < 0.02` maximum complete-scene projected-area power error.
-The operation-only sandbox and original read-only source mount pass. This is
-the direct-only native reference scope, independently of registered-source
+The operation-only sandbox and original read-only source mount pass. This
+qualifies only the direct-only native reference, not registered-source
 worker approval/lifecycle, sampling convergence, interreflection and physical
 validation. See [exact triangle native evidence](evidence/cad-triangle-native-20261008.json).
 
-The transport descriptor now independently binds material-scene, collimated
+The transport descriptor independently binds material-scene, collimated
 source, original units, prescribed history, explicit rounding and bounded
 complete-facet observations. Rust resolves it against unchanged registered CAD
 approvals and rejects prepared-scene identity/readiness drift, unknown optics,
-overlapping boxes, source substitution and weakened gates. Missing ageing remains
-unknown. This is the source-binding foundation; new-plan submission/staging,
-registered-source execution and lifecycle qualification are still independent
-implementation work.
+overlapping boxes, source substitution and weakened gates. Missing ageing stays
+unknown. New-plan submission/staging, registered-source execution and lifecycle
+qualification remain independent implementation work.
 
 Source gate 27 passes complete Rust tests, strict Clippy, the locked build,
-Treefmt/Ruff, Nix syntax, pinned Simit drift and 196 Python tests after the
-source-bound transport contract addition. The new contract is present in the
-generated schema; older execution-plan versions gain no transport capability.
+Treefmt/Ruff, Nix syntax, pinned Simit drift and 196 Python tests with the new
+source-bound transport contract. The generated schema includes it; older
+execution-plan versions gain no transport capability.
 
 Source gate 28 passes complete Rust tests, strict Clippy, the locked build and
 196 Python tests for the independent v17 direct optical/bundle contract and
@@ -255,7 +253,7 @@ worker dispatch and registered-source qualification remain subsequent gates.
 
 Source gate 29 passes complete Rust tests, strict Clippy, the locked build,
 Treefmt/Ruff, Nix syntax, pinned Simit drift and 196 Python tests with the v17
-worker/CLI/MCP path. Rust now independently verifies complete original facet
+worker/CLI/MCP path. Rust independently verifies complete original facet
 packets, original-area optical power/dose, native geometry conversion and
 full-scene visibility. Manufactured replays refuse rehashed position, direction,
 normal, PDF, spectral/material and facet-association mutations, altered
@@ -271,96 +269,95 @@ and checks CLI/MCP plans, independent original-area power/dose, unknown ageing,
 acknowledged source mutation, unchanged service invocation across restart,
 separate cancellation/forced service death and final root/reservation release.
 
-Source gates 31 and 34 verify bounded v17 original-region/seed result views:
-the complete Rust/Clippy/locked-build and 196-case Python gate passes, followed
-by focused tests for wavelengths/provenance and interrupted optical retention.
+Source gates 31 and 34 verify bounded v17 original-region/seed result views.
+Full Rust/Clippy/locked-build and 196-case Python checks pass, then focused
+wavelengths/provenance and interrupted optical retention tests pass.
 Unverifiable unpublished originals remain quarantined after their runtime roots
-are released, including after a later source restoration. This is preservation,
-not an automatic deletion queue. The failed gate-32/33 test expectations and
-the first atmospheric launch's resource-control refusal are retained in scratch.
+are released, even after source restoration. Quarantine preserves them and does
+not automatically queue originals for deletion. Scratch retains the failed gate-32/33 test expectations and
+the first atmospheric launch's resource-control refusal.
 
 Build 73 realizes the patched atmospheric and direct-CAD runtime closures.
 Guarded `c8-13/native-transport` passes the independent original-angular native
-transport campaign. The same attempt passes all three transparent native cases,
-but clear-sky DISORT still refuses its exact black-boundary gate: original
+transport campaign and all three transparent native cases. Clear-sky DISORT
+still fails its exact black-boundary gate: original
 upward flux is `-1.507967e-16` at 320 nm and `-6.486882e-15` at 400 nm while
 all native upward user-angle radiances are zero. No original was clipped.
 Pinned `libsrc_c/cdisort.c:c_fluxes` evaluates quadrature intensities by cancelling
 eigenfunctions, unlike the explicit boundary expression used at user angles.
-The package-local black-surface patch applies the exact zero outgoing intensity
+The package-local black-surface patch sets outgoing intensity to exactly zero
 only at the bottom of a black non-emitting Lambertian boundary, before computing
-the flux, mean intensity and flux derivative. Its dry-run against the original
-archive passes. Native packaging now tests original clear-sky fluxes at 16/32/64
-streams and retains both patches and original check outputs. New native and
-registered-source qualification is required for this changed closure.
+flux, mean intensity and flux derivative. The dry-run against the original
+archive passes. Native packaging tests original clear-sky fluxes at 16/32/64
+streams and retains both patches and original check outputs. The changed
+closure needs fresh native and registered-source qualification.
 
 Source gate 35 passes the full Rust/Clippy/locked-build gate, Treefmt/Ruff and
 198 Python tests. The first registered-CAD optical campaign refused before
-creating state because the qualified variant report contains two source rows
-plus two independent lifecycle rows, rather than only two rows. The campaign
-now selects exactly the successful `origin`/`translated` source rows and still
-requires release evidence for every row. Regression fixtures refuse duplicate
-or foreign sources, failed source jobs and unreleased lifecycle entries. The
-captured queued reimport envelopes are not treated as completion evidence;
-the copied durable database and registered importer checks establish completion
-before any new optical approval.
+creating state: the qualified variant report contains two source rows plus two
+independent lifecycle rows. The campaign selects exactly the successful
+`origin`/`translated` source rows and still requires release evidence for all
+four rows. Regression fixtures reject duplicate or foreign sources, failed source
+jobs and unreleased lifecycle entries. Before any new optical approval, the
+copied durable database and registered importer checks establish reimport
+completion; captured queued envelopes do not.
 
-Source gate 36 passes the full CPU gate and 198 Python tests. It reproduces and
-repairs the optical receipt-size mismatch: independent two-box native receipts
+Source gate 36 passes the full CPU gate and 198 Python tests. The reproduced
+receipt-size mismatch is fixed: independent two-box native optical receipts
 reach 125,013 bytes, exceeding the generic 64 KiB reader. Only v17 direct-optical
 receipts use the existing 256 KiB registered-JSON artifact bound; wire responses
 retain their 64 KiB cap. Tests cover complete larger receipts, oversized/symlink
 refusal and plans that cannot carry their full approval/submission envelope.
-The campaign's explicit manufactured ageing action now stays within its original
-dimensionless `[0,1]` contract. Exact latest-package worker qualification remains
-required; build 77 predates this source repair.
+The campaign's explicit manufactured ageing action stays within its original
+dimensionless `[0,1]` contract. Exact latest-package worker qualification
+remains required; build 77 predates the repair.
 
 Guarded `c8-14` passes exact native atmosphere, its three separate decreasing
-refinements and original-angular spectral transport prerequisites; report hashes
-are retained in [native atmospheric evidence](evidence/atmosphere-native-20261008.json).
-The enclosing campaign remains failed: bundle ingestion omitted atmosphere,
-atmospheric-transport and CAD-optical metadata despite the fallback ingestion
-path including it. A single shared annotation function now covers both paths.
-Its regression reproduces the missing association and checks closed ingested
-originals retain exact wavelength/solid-angle association, SI units, absence of
-invented time and pinned source provenance before registration.
+refinements and original-angular spectral transport prerequisites.
+[Native atmospheric evidence](evidence/atmosphere-native-20261008.json) retains
+report hashes. The enclosing campaign remains failed: bundle ingestion omitted
+atmosphere, atmospheric-transport and CAD-optical metadata that fallback
+ingestion included. Both paths now share one annotation function. The regression
+reproduces the missing association and verifies that closed ingested originals
+retain exact wavelength/solid-angle association, SI units, no invented time
+and pinned source provenance before registration.
 Source gate 37 passes all Rust/Clippy/locked-build checks and 198 Python tests.
 
-Guarded `c8-18` confirms latest native atmosphere and verified registered source
-and angular queries, then refuses a campaign-only resource-schema mismatch.
-The qualifier now checks kernel counter names in their nested `controls` object
-and separately captures invocation-bound systemd enforcement properties while
-the owned service runs. It checks final aggregate peaks and identity as well.
+Guarded `c8-18` confirms latest native atmosphere and verifies registered-source
+and angular queries, then refuses a campaign-only resource-schema mismatch. The qualifier
+checks kernel counter names in nested `controls`, separately captures
+invocation-bound systemd enforcement properties during owned-service execution,
+and checks final aggregate peaks and identity.
 `c8-19` refuses a stale original worker socket before planning; source copying
-now proves worker closure by read-only exclusive acquisition of its lifetime
-lock, preserving all original SQLite/WAL bytes. Tests cover stale sockets,
+now proves worker closure by taking its lifetime lock exclusively and read-only,
+preserving all original SQLite/WAL bytes. Tests cover stale sockets,
 distinct copied inodes, exact original bytes and active-worker refusal before
 copying. Source gate 39 passes complete Rust/Clippy/build and 199 Python tests;
-the retained gate-38 Ruff failure was repaired using a nonblocking async process
-call. Fresh exact-package worker campaigns remain required.
+a nonblocking async process call fixes the retained gate-38 Ruff failure.
+Fresh exact-package worker campaigns remain required.
 
 Source gate 40 passes complete Rust/Clippy/locked-build, formatting/lints and
 200 Python tests. The `c8-21` resource refusal is retained: systemd records the
-approved 664,859,648-byte request while Linux `memory.max` is the exact stricter
-whole-page 664,858,624-byte bound. The qualifier now reconstructs that bound from
-the host page size and independently checks the original systemd request; tests
+approved 664,859,648-byte request; Linux `memory.max` uses the stricter whole-page
+664,858,624-byte bound. The qualifier reconstructs that exact bound from the
+host page size and independently checks the original systemd request. Tests
 refuse nearby substituted bounds, swap, excessive tasks and changed CPU quotas.
 The `c8-20` optical campaign also preserves a CLI invocation error after original
 receipt/packet/association checks; its qualification request now uses the exact
 worker socket and command grammar. Matching campaigns remain required.
 
-Exact build-82 `c8-23` now passes the native and registered atmospheric CLI/MCP
+Exact build-82 `c8-23` passes the native and registered atmospheric CLI/MCP
 worker campaign, including all three separate refinements, preserved native
 angular/direct/diffuse originals, four receiver orientations, field/receipt
 mutation refusal, exact service controls, restart/idempotency, complete-tree
-death/cancellation, exports and final runtime-root/reservation release. Its
-scoped report hashes are in [atmospheric worker evidence](evidence/atmosphere-worker-20261008.json).
-The separate transport attempt `c8-24` retains an entrypoint fresh-directory
-refusal of its own worker capture log. The entrypoint now selects the already
-allowlisted `atmospheric-transport.log`, as its execution function does; the
-regression reproduces refusal and checks scientific leftovers and symlinks
-still refuse before native dispatch. `c8-22` optical original/query checks pass
-before a wrong release-helper argument; that campaign call now uses the actual
+death/cancellation, exports and final runtime-root/reservation release.
+[Atmospheric worker evidence](evidence/atmosphere-worker-20261008.json) retains scoped report hashes.
+Separate transport attempt `c8-24` retains the entrypoint's fresh-directory
+refusal of its own worker capture log. The entrypoint and execution function
+now both select the already allowlisted `atmospheric-transport.log`. The
+regression reproduces the refusal and checks that scientific leftovers and
+symlinks still block native dispatch. `c8-22` passes optical original/query
+checks before failing on a release-helper argument; the call now matches the
 helper signature. Source gate 42 passes all Rust/Clippy/build checks and 203
 Python tests, including new source-bound cooling preparation schema and real
 CLI/MCP refusals. Gate 41 retains its independent missing-artifact-directory
@@ -377,49 +374,48 @@ complete-tree cancellation release roots/reservations. Report hashes are in
 [registered atmospheric transport evidence](evidence/atmospheric-transport-worker-20261008.json);
 physical validation remains unqualified.
 
-The independent `c8-25` optical attempt completes its origin case but refuses
-the original far translation: Float32 metre rounding reaches `1.1921e-8 m` and
-facet area error `1.1623e-6`, above the fixed `1e-8 m`/`1e-6` screens. Planning
-now predicts those original conversions before approval; the native adapter
-still measures its own unchanged screen. The campaign explicitly records that
-translated refusal and separately approves a known-action origin case. No
-rebasing, CAD edit or increased geometry tolerance qualifies the refused input.
+Independent `c8-25` completes its origin optical case but refuses the original
+far translation: Float32 metre rounding reaches `1.1921e-8 m` and facet area
+error `1.1623e-6`, above the fixed `1e-8 m`/`1e-6` screens. Planning predicts
+those original conversions before approval; the native adapter still measures
+against its unchanged screen. The campaign records the translated refusal and
+separately approves a known-action origin case. No rebasing, CAD edit or
+increased geometry tolerance qualifies the refused input.
 
 Source gate 46 passes complete Rust/Clippy/build/format/lint checks and 217
 Python tests. Gates 43–45 preserve their respective unused import, test-module
 ordering and formerly admissible far-geometry fixture failures. The persisted
-far-source regression now proves scene preparation succeeds while optical
-planning refuses without changing SQLite or source bytes; a separately
-prescribed small-placement fixture retains all earlier successful staging,
-approval-envelope and original-loss assertions.
+far-source regression confirms scene preparation succeeds but optical planning
+refuses without changing SQLite or source bytes. A separate prescribed
+small-placement fixture keeps all earlier successful staging, approval-envelope
+and original-loss assertions.
 
 Source gate 47 passes the complete Rust/Clippy/build/format/lint gate and 221
 Python tests, including strict source-bound cooling envelopes, complete original
 control/subcontrol mass and enthalpy, native-receipt preservation and refusal of
 writable sources, scientific leftovers and substituted boundary summaries.
-`c8-27` optical completes both admissible original-field/query cases and the
-far-translation refusal, then preserves an idempotency conflict: its new owned
-lifecycle submission reused a key from the copied source campaign. New optical
-lifecycle keys are explicitly namespaced; the original source records retain
-their keys and approvals. A fresh matching lifecycle campaign remains required.
+Optical `c8-27` completes both admissible original-field/query cases and the
+far-translation refusal, then records an idempotency conflict: its new owned
+lifecycle submission reused a copied source campaign key. New optical lifecycle
+keys use an explicit namespace; original source records keep their keys and
+approvals. A fresh matching lifecycle campaign is required.
 
 Source gate 48 passes full source checks and 222 Python tests. The `c8-28`
-campaign preserved a second key mismatch in its terminal duplicate assertion;
-both initial and duplicate lifecycle submissions now share one explicit
-namespaced key. Independently reconstructed cooling diagnostics pass conserved
-source water/enthalpy/insulated-boundary checks and fine complete-history
-spatial `2/3/4` and temporal `1/2/4` assessments. Initial identity uses the
-stricter `1e-10` conservation screen separately from evolved refinement; the
-original coarse-history `0.02316` refusal remains recorded.
+campaign records a second key mismatch in its terminal duplicate assertion.
+Initial and duplicate lifecycle submissions now share one explicit namespaced
+key. Independent cooling reconstructions pass conserved source
+water/enthalpy/insulated-boundary checks and fine complete-history spatial `2/3/4` and temporal `1/2/4`
+assessments. Initial identity uses the stricter `1e-10` conservation screen,
+separate from evolved refinement. The original coarse-history `0.02316` refusal remains.
 
 Source gate 49 passes complete Rust/Clippy/build/format/lint checks, both touched
-Nix parse checks and 222 Python tests. The native retained-cooling driver,
-strict original-field/boundary verifier and separate complete-history assessment
-are retained in local commits. Numerical diagnostic identities and every fixed
-threshold are recorded in
-[retained cooling diagnostic evidence](evidence/retained-cooling-diagnostic-20261008.json).
-Operation-only source-bound native reference packages and their exact-package
-campaign are exposed; package/worker execution qualification remains pending.
+Nix parse checks and 222 Python tests. Local commits retain the native
+retained-cooling driver, strict original-field/boundary verifier and separate
+complete-history assessment.
+[Retained cooling diagnostic evidence](evidence/retained-cooling-diagnostic-20261008.json)
+records numerical diagnostic identities and every fixed threshold. Operation-only
+source-bound native reference packages and their exact-package campaign are
+available; package/worker execution qualification remains pending.
 
 Exact immutable build 86 and campaign `c8-29` pass the original-CAD optical
 worker lifecycle, CLI/MCP seed/region queries, before-ack distinct-inode input
@@ -432,19 +428,19 @@ Exact build 87 and guarded `c8-30` pass eleven isolated native retained-cooling
 cases and four before-dispatch refusals. Complete original field, water amount,
 enthalpy and half-link boundary conservation retain `1e-10`; fine uniform
 Stefan and evolved spatial/temporal complete histories retain `0.02`. Both
-coarse failed gates are preserved. The campaign used 190.3 MiB peak/no swap;
+coarse failures remain recorded. Campaign RAM: 190.3 MiB peak/no swap;
 shared-worker and physical qualification remain separate. See
 [cooling package evidence](evidence/retained-cooling-package-20261008.json).
 
 Source gates 50 and 52 pass full Rust/Clippy/locked build/format/lint checks and
-222 Python tests. Gate 51 preserves the campaign import-order lint failure.
-The v18 shared-worker cooling slice binds complete source history and independent
+222 Python tests. Gate 51 retains the campaign import-order lint failure.
+Shared-worker v18 cooling binds complete source history and independent
 authorization, conservatively reserves input/output/native resources, retains
 distinct original inodes under the submission transaction, reconstructs every
 native subcontrol and boundary-energy history in Rust, and exposes exact-time
-CLI/MCP sampling/export provenance. Focused gate 53 additionally passes the
+CLI/MCP sampling/export provenance. Focused gate 53 passes
 source-loss/orphan/mutated-provenance and rehashed-original regressions, strict
-Clippy and locked build. Its exact-package lifecycle campaign remains pending;
+Clippy and locked build. Exact-package lifecycle qualification remains pending;
 source tests and archived fixtures do not qualify native execution.
 
 Build 88 preserves its packaged-CLI compile failure: the Cargo source filter
@@ -456,38 +452,37 @@ the planner in simulation/results profiles and explicitly uses the results
 profile for nonexecuting initialization preparation. Focused gate 56 verifies
 real CLI/MCP error parity and tool discovery for those profiles.
 
-The worker additionally publishes complete lossless VTK XML StructuredGrid
+The worker publishes complete lossless VTK XML StructuredGrid
 control-point views with original child/parent IDs, exact Float64 positions and
 fields, physical times, extrusion depth, subcontrol volume and empty CellData.
 Historical verification reconstructs every published view from authoritative
-CSV bytes. Source gate 57 passes the complete Rust/Clippy/build/format/lint and
-222-case Python gate; its VTK topology/Float64/unit roundtrip regression passes.
-Exact native/shared-worker qualification of this updated runtime is pending.
+CSV bytes. Source gate 57 passes full Rust/Clippy/build/format/lint checks and
+222 Python cases; its VTK topology/Float64/unit roundtrip regression passes.
+The updated runtime still needs exact native/shared-worker qualification.
 
 ### Product workstreams W11–W17, source/CPU only — 2026-10-24
 
-Trunk `f738aed` (17 commits after the `7034bdf` docs close-out) adds, at source
-level only:
+Source-only changes at trunk `f738aed` (17 commits after docs close-out `7034bdf`):
 
 - W12 `cb97aec`, `549a3de`: plan-only MCP tools `cad_plan_solid_mesh` and
-  `enclosure_thermal_plan`, so the matrix grows from 69 to 71 tools over the same
-  28 frameworks. Render/media stages are bound to the single-node DRM policies
+  `enclosure_thermal_plan` (69 → 71 tools; same 28 frameworks). Render/media
+  stages bind the single-node DRM policies
   `harbor-cad-render-drm-single-node-v1` and
-  `harbor-cad-media-drm-single-node-v1`. A receipt without matching `sandbox`
-  evidence is refused, so earlier packaged adapters cannot pass
+  `harbor-cad-media-drm-single-node-v1`. Receipts without matching `sandbox`
+  evidence fail, ruling out earlier packaged adapters
   ([GPU backends](gpu-backends.md)).
 - W11 `7d2f4f2`, `8f7942e`: ETSI EN 300 019-1-4 classes, cited film ranges,
   a surface-finish table, and the `sourced` metric kind
   ([design conditions](design-conditions.md)).
 - W13a `9e085e9`: the multi-GPU KFD exclusion receipt gate
   `harbor-cad-native-hip-kfd-exclusion-v1` and
-  `scripts/verify_kfd_exclusion.py` ([host authority](host-authority.md)). The
-  logic is unit-tested with a mocked ioctl layer. **Not run**: the iGPU
+  `scripts/verify_kfd_exclusion.py` ([host authority](host-authority.md)). Unit
+  tests exercised the logic with a mocked ioctl layer. **Not run**: the iGPU
   `0000:7d:00.0` is on `vfio-pci`.
 - W11b `be77e98` and `357ffc8`: the conservative window solar bound,
   compatible `MATERIAL__PROCESS__FINISH` triples, the sourced internal cavity
-  film (1.2–8.2 W/(m²·K), low end used), and a component margin taken from the
-  hotter of board and internal air. The metric-source cap is raised (now 48).
+  film (1.2–8.2 W/(m²·K), low end used), and component margin from the hotter
+  of board and internal air. Metric-source cap raised to 48.
 - W14 `278e06b`, `9d78ed7`, `cb60eee`: PCB power sweep by superposition (1 W and
   15 W solves), `max_supported_pcb_power_w`, a third verification solve on the
   refine tier, and a cost vs supported-power Pareto. It adds the cited 85 °C
@@ -501,18 +496,16 @@ level only:
 - W17 `29639fc`, `f738aed`: a cavity radiation lower bound behind a strict
   postcondition.
 
-Coordinator source gate at `f738aed`, with ambient nightly Cargo 1.100 rather
-than the pinned 1.94 devShell toolchain: repository treefmt reported no changes,
-Clippy `-D warnings` clean, `cargo test` 284 passed, pytest 300 passed, Ruff
-clean. Both `examples/design-enclosure.json` and
+Coordinator source gate at `f738aed` used ambient nightly Cargo 1.100, not the
+pinned 1.94 devShell toolchain: treefmt found no changes, Clippy `-D warnings`
+and Ruff passed, 284 `cargo test` tests and 300 pytest cases passed. Both `examples/design-enclosure.json` and
 `examples/design-enclosure-demo.json` pass `design validate`.
 `scripts/verify_enclosure_thermal_cpu.py` passed 4/4 with the pure-Python
 reference solver.
 
-Reference-solver findings for the `al-6061-t6__cnc-3axis-al__powder-coat-white`
-candidate, from `python/tests/test_enclosure_feasibility.py`. They come from a
-**structured analogue of the fixture solved by the pure-Python reference solver,
-not CalculiX**:
+`python/tests/test_enclosure_feasibility.py` results for
+`al-6061-t6__cnc-3axis-al__powder-coat-white`: **structured fixture analogue,
+solved by the pure-Python reference solver, not CalculiX**.
 
 | Credit                              | With window               | Opaque lid |
 | ----------------------------------- | ------------------------- | ---------- |
@@ -521,44 +514,43 @@ not CalculiX**:
 | orthotropic board                   | none                      | 2.08 W     |
 | both (pilot)                        | 10.42 W                   | 11.10 W    |
 
-The PCB peak binds, and the verification solve matches the chords within
-0.04 K. With T⁴ radiation the chords do not hold, which is why `power_sweep`
-refuses it. The cavity radiation postcondition fails on the same analogue
+The PCB peak binds; the verification solve matches the chords within 0.04 K.
+`power_sweep` refuses T⁴ radiation because the chords do not hold. The cavity
+radiation postcondition fails on the same analogue
 (window 1 W: board-surface minimum 325.28 K against wall maximum 325.81 K;
 window 15 W: 345.97 against 351.34 K; opaque lid 1 W: 323.27 against 323.96 K).
-Enabling it would therefore make every credited solve unknown, so the pilot
-envelope leaves it off. PA12 cannot pass the cold margin: its sourced −40 °C
-minimum against the −33 °C class 4.1 cold point leaves 7 K, below the 10 K
-requirement. Proposer sweep on the constrained CI example (seeds 0–39,
+The pilot envelope leaves it off: enabling it would make every credited solve
+unknown. PA12 fails the cold margin: its sourced −40 °C minimum against the
+−33 °C class 4.1 cold point leaves 7 K, below the 10 K requirement.
+Proposer sweep on the constrained CI example (seeds 0–39,
 32 evaluations, gap to the brute-force grid optimum): worst 27.7 % → 11.7 %,
 median 5.3 % → 0 %, exact optimum 6/40 → 34/40. The unconstrained bowl still
 converges exactly.
 
-**Board requirement.** The in-plane 8.1 W/(m·K) bound holds only for a PCB with
-at least one continuous copper plane. The operator confirmed on 2026-10-24 that
-the pilot PCB will have one. The exported design report must state this. A
-board without one must use the isotropic 0.26 W/(m·K), and every supported-power
-figure above would no longer apply. The board emissivity low end of 0.15, used
-only by the optional cavity bound, is also a board requirement.
+**Board requirement.** The in-plane 8.1 W/(m·K) bound requires at least one
+continuous copper plane. On 2026-10-24 the operator confirmed that the pilot PCB
+will have at least one continuous copper plane; the exported design report must state it. Without one, use the isotropic
+0.26 W/(m·K); none of the supported-power figures above apply. The board
+emissivity low end of 0.15 is also required, but only the optional cavity
+bound uses it.
 
 **Scope:** source/CPU only. No Nix build, no package realization, no native
 qualification (no CalculiX, EGL/VAAPI DRM policy, KFD exclusion or HIP worker
-run), and no A0–F promotion. The pinned-toolchain `scripts/check_cpu.py` gate was
-not rerun. Supported-power figures are reference-solver analogue results, not
-product data. The component limit and board conductivities are cited defaults
-pending the real part datasheet and stack-up. The preserved failures and the
-Paperclip audit are unchanged.
+run), and no A0–F promotion. No pinned-toolchain `scripts/check_cpu.py` rerun.
+Supported-power figures are reference-solver analogue results, not product
+data. Component limit and board conductivities are cited defaults pending the
+actual part datasheet and stack-up. Preserved failures and the Paperclip audit
+are unchanged.
 
-**Cache-security gate.** A build-host cache-security gate (retired third-party
-binary cache) was contained and dispositioned by the operator on 2026-10-25;
-details are kept in the operator's private incident evidence. The harbor-cad
-consumer wiring (harbor-rs `29073b5`, `lib.mkCachePin`) has since landed as
-harbor-cad PR #5 (`8d1cf6c`). Canix `5df6b230d`, an opt-in `igpu-amdgpu` boot
-specialisation for Atlas, is local only and not activated.
+**Cache-security gate.** The operator contained and dispositioned the build-host
+gate for a retired third-party binary cache on 2026-10-25; details remain in
+the operator's private incident evidence. Consumer wiring (harbor-rs `29073b5`, `lib.mkCachePin`)
+landed in harbor-cad PR #5 (`8d1cf6c`). Canix `5df6b230d`, Atlas's opt-in
+`igpu-amdgpu` boot specialisation, is local only and not activated.
 
 ### Product workstreams W1–W9, source/CPU only — 2026-10-23
 
-Trunk `e271596` (18 commits after `5d88adc`) adds, at source level only:
+Source-only changes at trunk `e271596` (18 commits after `5d88adc`):
 measured-data correlation ([correlation](correlation.md)); a sourced
 material/process library with estimate-only cost, manufacturability and service
 margins ([materials and cost](materials-and-cost.md)); the bounded approval-bound
@@ -568,22 +560,22 @@ synthetic `enclosure_fixture` seed ([CAD variants](cad-variants.md)); planar
 wetting on HIP (implemented, unqualified) with typed CPU-only refusal for
 solidification and retained cooling ([GPU backends](gpu-backends.md)); and
 general-solid Gmsh meshing with steady enclosure conduction
-([enclosure thermal](enclosure-thermal.md)). The executable MCP matrix grows from
-61 to 69 tools over the same 28 framework entries.
+([enclosure thermal](enclosure-thermal.md)). The executable MCP matrix grows
+from 61 to 69 tools, still across 28 framework entries.
 
-Coordinator source gate at `e271596`, with ambient nightly Cargo 1.100 rather
-than the pinned 1.94 devShell toolchain: repository treefmt reported no changes,
-Clippy `-D warnings` clean, `cargo test --locked` 262 passed, pytest 263 passed,
-Ruff clean. `scripts/verify_enclosure_thermal_cpu.py` passed all four analytic
-cases at two refinements each with the pure-Python reference solver; it was
-rerun with ambient Python 3.13.15 for this entry, again 4/4. Development smoke
-outside the sandbox: local Gmsh 4.15.2 meshed the five-region enclosure fixture
-BREP (exported with FreeCAD 1.1.3, below the packaged ≥1.1.4 security floor).
-CalculiX was not in the local store and has never run for this recipe.
+Coordinator source gate at `e271596` used ambient nightly Cargo 1.100, not the
+pinned 1.94 devShell toolchain: treefmt found no changes, Clippy `-D warnings`
+and Ruff passed, 262 `cargo test --locked` tests and 263 pytest cases passed.
+`scripts/verify_enclosure_thermal_cpu.py` passed four analytic cases at two
+refinements each with the pure-Python reference solver, then 4/4 again under
+ambient Python 3.13.15. Unsandboxed development smoke: local Gmsh 4.15.2 meshed
+the five-region enclosure fixture BREP (FreeCAD 1.1.3 export, below the packaged
+≥1.1.4 security floor). CalculiX was absent from the local store and has never
+run this recipe.
 
 **Scope:** source/CPU only. No Nix build, no package realization, no native
-FreeCAD/Gmsh/CalculiX/HIP worker gate and no A0–F promotion. The pinned-toolchain
-`scripts/check_cpu.py` gate was not rerun. Real physical inputs (PCB power,
+FreeCAD/Gmsh/CalculiX/HIP worker gate, no A0–F promotion and no pinned-toolchain
+`scripts/check_cpu.py` rerun. Real physical inputs (PCB power,
 ambient, exterior/internal film coefficients, solar irradiance, interface data,
 component limits) remain `missing`, and pc-uv/PA12 solar absorptance is unsourced,
 so the enclosure design example cannot yet produce a feasible design. Known
@@ -595,198 +587,197 @@ every recipe. Preserved failures are unchanged: coarse enthalpy `0.0232` and
 uniform Stefan `0.0375` against the `0.02` gate, and the independent Paperclip
 revised-attempt-2 audit.
 
-**Cache-security gate.** A build-host cache-security gate (retired third-party
-binary cache) was contained and dispositioned by the operator on 2026-10-25;
-details are kept in the operator's private incident evidence. The three retained
+**Cache-security gate.** The operator contained and dispositioned the build-host
+gate for a retired third-party binary cache on 2026-10-25; details remain in
+the operator's private incident evidence. Garbage collection removed the three retained
 2026-10-20 outputs (`ypjddczm…-harbor-cad-0.1.0`, `qn41nvb7…-harbor-cad-mcp`,
-`vra25l54…-harbor-cad-tests`) have been garbage-collected; earlier packaged
-evidence that names them is historical and points to collected paths.
+`vra25l54…-harbor-cad-tests`). Earlier packaged evidence naming them is
+historical and points to collected paths.
 
 harbor-rs PR #20 (`29073b5141de6244f1d41f567827d87948be91fa`, `lib.mkCachePin`
-over nix-cache-pin `0.3.0`) merged with green CI. The Harbor-CAD consumer wiring
-has since landed as harbor-cad PR #5 (`8d1cf6c`).
+over nix-cache-pin `0.3.0`) merged with green CI. Harbor-CAD consumer wiring
+landed in harbor-cad PR #5 (`8d1cf6c`).
 
 ### Cooling campaign profile preflight — 2026-10-19
 
-The retained-cooling worker qualifier now calls `qualification_report` with the
-results profile instead of the shared helper's simulation default. A real SDK
-client first reproduced the missing-tool failure, then verified every static
-cooling campaign call against discovery in its selected profile. The full source
-gate passes 220 Rust tests, 223 Python tests, strict Clippy, locked build and
-format/lint checks; its log is retained at
+The retained-cooling qualifier calls `qualification_report` in the results
+profile, not the shared helper's simulation default. A real SDK client
+reproduced the missing-tool failure, then verified discovery for every static
+cooling campaign call in its selected profile. Full source gate: 220 Rust tests,
+223 Python tests, strict Clippy, locked build and format/lint checks pass. Log:
 `/data/scratch/tmp/opencode/harbor-cad-nomad-20261019/source-gate-1.log`.
-This repairs campaign preflight, not native execution. Fresh matching immutable
-source/package selections and the complete cooling worker lifecycle gate remain
-required; old captures, failed campaigns and coarse numerical refusals are unchanged.
+This fixes preflight, not native execution. Qualification still requires fresh
+matching immutable source/package selections and a passing complete cooling
+worker lifecycle gate.
+Old captures, failed campaigns and coarse numerical refusals are unchanged.
 
 ### Cooling-only runtime admission — 2026-10-19
 
 The exact `73f9a80` CLI/MCP packages and cooling-only runtime passed clean-runtime
 smoke and registry Fleetix 0.6.0/Nix contract-digest parity. The guarded `c8-33`
-worker campaign then rejected the first valid submission: common admission used
-the generic freezing adapter resolver instead of the existing plan-aware cooling
-resolver. No native cooling job started. That failure and its immutable source
+worker campaign rejected its first valid submission: common admission used the
+generic freezing resolver, not the plan-aware cooling resolver. No native
+cooling job started. That failure and its immutable source
 selection remain at `/data/scratch/tmp/opencode/harbor-cad-authority-20261005/c8-33`.
-Admission now shares the execution/binding resolver for both the executable and
+Admission shares the execution/binding resolver for both executable and
 operation-only closure. Source gate 3 passes 220 Rust and 223 Python tests plus
-strict Clippy/build/format/lint; the existing exact worker campaign is the runtime
-regression gate and must pass with newly captured matching packages. No unrelated
-adapter was added to the isolated runtime and no scientific gate was changed.
+strict Clippy/build/format/lint. The existing exact worker campaign must pass
+with newly captured matching packages to verify the runtime fix. The isolated
+runtime gained no unrelated adapter; scientific gates are unchanged.
 
 ### Exact retained-cooling worker qualification — 2026-10-19
 
 The newly captured `303bff2` CLI/MCP and cooling-only runtime pass guarded
-`c8-34`: two successful original-source CLI/MCP jobs, twelve recorded refusals,
-and cancellation, owned-service death and source-loss recovery. Before-ack
+`c8-34`: two original-source CLI/MCP successes, twelve recorded refusals,
+cancellation, owned-service death and source-loss recovery. Before-ack
 distinct-inode retention, restart/idempotency, four exact-time original CSV
 queries and all lossless Float64 VTK views per job, mutation refusals and
 checksummed success/failure exports pass. Every reservation and runtime root
-releases; reconciliation after the OpenCode server restart finds zero canonical
+releases. After the OpenCode server restart, reconciliation finds zero canonical
 reservations and all five owned units terminal with empty control groups.
 
-Execution is `recorded`, numerical verification is `reported_pass`, and physical
-validation remains `unqualified`. The largest reported conservation error is
+Execution: `recorded`; numerical verification: `reported_pass`; physical
+validation: `unqualified`. Maximum reported conservation error:
 `7.345540966844738e-13` against unchanged `1e-10`. Fine analytic/spatial/temporal
 evidence remains separately bound to the identical immutable native closure in
 `c8-30`; neither coarse failure is promoted. Campaign peak RAM is 295.7 MiB under
 2 GiB/no-swap controls; successful job peaks are 42.8/51.0 MiB with independent
 CPU/task controls. [Checksummed worker evidence](evidence/retained-cooling-worker-20261019.json)
-records exact source, packages, originals, gates and resources. A redundant
-reference-runtime rebuild was refused by Canix's memory safety gate; the already
-realized reference matches its original checksum, without a fresh-execution claim.
+records exact source, packages, originals, gates and resources. Canix's memory
+safety gate refused a redundant reference-runtime rebuild. The existing
+reference matches its original checksum; that does not show fresh execution.
 
 ### Read-only shared execution preflight — 2026-10-19
 
-`8f77e2c` adds `job preflight` and all-profile MCP `execution_preflight` by
-reusing submission's pre-staging source/package/device/policy checks. The report
-binds exact runner/runtime/closure identities and declared RAM/disk; it explicitly
+`8f77e2c` adds `job preflight` and all-profile MCP `execution_preflight` using
+submission's pre-staging source/package/device/policy checks. The report binds
+exact runner/runtime/closure identities and declared RAM/disk, but explicitly
 approves, reserves and executes nothing. Full source verification passes 222 Rust
 and 224 Python tests, strict Clippy, locked build and formatting/lint.
 
 The exact lightweight CLI/MCP packages are realized and privately published.
 Clean-runtime `c8-35/preflight` matches CLI to all four real MCP profiles on the
 unchanged cooling-only runtime and closed wetting source copy. Policy mismatch,
-weakened mass gates and source mutation reject. Counts of jobs/events/artifacts,
-profiles/bindings/authorizations/studies stay unchanged; source originals and the
-canonical policy stay unchanged, with zero reservations. Peak check RAM is
-104.7 MiB/no swap. Input retention, available capacity, sandbox execution and
+weakened mass gates and source mutation reject. Counts of jobs/events/artifacts
+and profiles/bindings/authorizations/studies, source originals and canonical
+policy are unchanged; zero reservations. Peak check RAM: 104.7 MiB/no swap.
+Input retention, available capacity, sandbox execution and
 numerical/physical qualification remain separate gates. [Exact preflight evidence](evidence/execution-preflight-20261019.json)
 preserves the interrupted realization and two private test-driver failures; all
 owned gate/build/check units finish terminal with empty control groups.
 
 ### Factorization candidate inspection and structured MCP arrays — 2026-10-20
 
-The current source slice, based on `862af55`, adds read-only
+Source based on `862af55` adds read-only
 [modified PaStiX/PaRSEC candidate inspection](fem-factorization-readiness.md)
-through the existing CLI and all four MCP profiles. Both candidates remain
-not packaged, unsupported for execution and unqualified; resource estimates are
-`null`. Source inspection identifies the separate ILP64 closure, patched runtime
-and reproducibility blockers. No native dependency, CUDA implementation or CPU
-fallback was added. The real-client test confirms explicit CPU planning still
-matches CLI, while GPU selectors and injected factorizations refuse.
+through the existing CLI and all four MCP profiles. Both candidates lack packages
+and execution support, remain unqualified, and report `null` resource estimates.
+Source inspection identifies the separate ILP64 closure, patched runtime and
+reproducibility blockers. No new native dependency, CUDA implementation or CPU
+fallback. The real-client test confirms explicit CPU planning still matches CLI,
+while GPU selectors and injected factorizations refuse.
 
 The same test exposed bare-list MCP annotations without structured output.
 `backend_list` and `job_logs` now publish output schemas and structured
 `{"result": [...]}` arrays without changing their text blocks. Log limits/cursors
-use the existing Rust checks rather than a duplicated Python guard that hid
-expected errors. Tests cover all profiles, pagination, empty pages, invalid limits,
+reuse Rust checks; the duplicate Python guard hid expected errors. Tests cover
+all profiles, pagination, empty pages, invalid limits,
 negative/overflow cursors and every registered tool's output schema.
 
 Full source gate `harbor-cad-fem-readiness-source-3.service` passes 222 Rust and
-228 Python tests, strict Clippy, locked build, formatting and lint; the four
-focused checks also pass. Failed attempts remain under
+228 Python tests, strict Clippy, locked build, formatting and lint. All four
+focused checks pass. Failed attempts:
 `/data/scratch/tmp/opencode/harbor-cad-nomad-20261019/fem-factorization-1/`.
-After intermittent process-governor launch refusals, final hashes and terminal
-empty service control groups are reconciled in the
-[source evidence](evidence/fem-factorization-readiness-20261020.json).
-No guard was bypassed and no native factorization or independent owner
-qualification is claimed.
+After intermittent process-governor launch refusals,
+[source evidence](evidence/fem-factorization-readiness-20261020.json) reconciles
+final hashes and terminal empty service control groups. No guard was bypassed.
+The evidence claims neither native factorization nor independent owner
+qualification.
 
-The runtime slice is committed locally as `aaf297b`. A following test-only slice
-lets the same FEM/matrix/protocol stdio checks select an exact packaged MCP
-executable while clearing child checkout imports. Selecting the old package
-correctly fails on its missing structured backend result; the unchanged-default
-source suite then passes the complete 222-Rust/228-Python gate. Its final service
-is terminal/empty with a 1,353,719,808-byte peak and no swap.
+Local commit `aaf297b` records the runtime slice. A test-only follow-up lets
+the same FEM/matrix/protocol stdio checks select an exact packaged MCP executable
+while clearing child checkout imports. The old package fails as expected: no
+structured backend result. The source suite then passes the full
+222-Rust/228-Python gate with defaults unchanged. Its final service is
+terminal/empty with a 1,353,719,808-byte peak and no swap.
 
-At committed source `96563f4`, the matching lightweight CLI/MCP and Python,
+At commit `96563f4`, matching lightweight CLI/MCP and Python,
 clean-runtime and policy Nix checks passed guarded realization and verified
-private publication. Retained Canix logs show all selected outputs built; detailed
-Nix log queries were permission-rejected, so no additional per-test build-log
-counts are claimed. Three clean-service real-client checks then passed against
+private publication. Canix logs show all selected outputs built; permissions
+blocked detailed Nix logs, so no additional per-test build-log counts are
+claimed. Three clean-service real-client checks then passed against
 the exact packaged stdio executable and Rust worker, including every profile,
 matrix/schema parity, structured backend/log arrays and shared Rust refusals.
-The installed MCP server hash matches source; the test service peaks at
-183,193,600 bytes/no swap and both test/build-client trees are terminal/empty.
-This closes the scoped package/interface slice, not native factorization or A0–F.
+Installed MCP server hash matches source. Test-service peak: 183,193,600 bytes/no swap.
+Both test/build-client trees are terminal/empty.
+This closes only the package/interface scope, not native factorization or A0–F.
 
 **Separate security gate:** an inherited third-party binary cache returned
-HTTP503 with a compromise notice. Selected outputs were locally built. A
-build-host cache-security gate (retired third-party binary cache) was contained
-and dispositioned by the operator on 2026-10-25; details are kept in the
-operator's private incident evidence. Functional checks remain recorded, not
-dependency-security clearance. [Exact evidence](evidence/fem-factorization-readiness-20261020.json)
+HTTP503 with a compromise notice. Selected outputs were built locally. The
+operator contained and dispositioned the build-host gate for the retired
+third-party binary cache on 2026-10-25; details remain in the operator's private
+incident evidence. Recorded functional checks do not clear dependency security.
+[Exact evidence](evidence/fem-factorization-readiness-20261020.json)
 retains the response and primary-source snapshot; no host compromise is asserted.
 
 ### Complete MCP framework/tool/profile inventory — 2026-10-20
 
-The [executable matrix](../python/tests/framework_mcp_matrix.json) now maps all
+The [executable matrix](../python/tests/framework_mcp_matrix.json) maps all
 61 registered tools to 28 framework/runtime entries and 139 allowed profile
 pairs. A real-client check validates every discovered input schema, all 105
 denied registered-tool/profile pairs, 20 additional forbidden calls and 23 typed
 Rust refusals across ten planning/preflight tools. Inspection checks read actual
-`doctor` fields; native programs are absent from the worker/MCP `PATH` and no jobs
-or artifacts are created. This is interface conformance, not native execution or
+`doctor` fields. Native programs are absent from the checked worker/MCP `PATH`;
+checks create no jobs or artifacts. This is interface conformance, not native execution or
 scientific acceptance. PaStiX4CalculiX/PaRSEC interfaces remain missing;
 Catalyst/Conduit/VTKHDF remain optional and deferred. The full 227-case Python
-suite, Ruff and treefmt checks pass; the documented-checkout-path setup failure
-is preserved. [Evidence](evidence/framework-mcp-matrix-20261020.json) records
-source identities and terminal empty service control groups. Rust/runtime/locks
-are unchanged, so no rebuild or repeated native campaign was needed.
+suite, Ruff and treefmt pass. The documented-checkout-path setup failure remains
+recorded. [Evidence](evidence/framework-mcp-matrix-20261020.json) records source
+identities and terminal empty service control groups. Unchanged Rust/runtime/locks
+needed no rebuild or native campaign rerun.
 
 ### Compiled build provenance through doctor — 2026-10-20
 
-The existing shared `doctor` now exposes a strict versioned `BuildProvenance`
+Shared `doctor` exposes a strict versioned `BuildProvenance`
 schema: compiled flake/Cargo/uv lock hashes, direct root source revisions/NAR
 hashes, the existing Fleetix contract digest and linked SQLite version. CLI and
-all four real MCP profiles agree; changed caller-checkout locks cannot influence
-the report. It invokes no evaluator or native import and explicitly leaves
-qualification unassessed. The full source gate passes 222 Rust and 226 Python
-tests with strict Clippy, locked build and formatting/lint. Two implementation
-failures and test-first red remain preserved. Matching immutable CLI/MCP packages
+all four real MCP profiles agree, and caller-checkout lock changes cannot
+influence the report. The report invokes no evaluator or native import and explicitly leaves qualification
+unassessed. The full source gate passes 222 Rust and 226 Python
+tests with strict Clippy, locked build and formatting/lint. Evidence retains two
+implementation failures and test-first red. Matching immutable CLI/MCP packages
 and the Python, clean-runtime and policy Nix checks then passed guarded builds
 and verified private publication. Retained build logs confirm fresh execution of
 222 Rust and 226 Python tests. Clean-environment CLI/all-profile MCP provenance
-matches despite false caller lockfiles; denied tools reject and no jobs or
-artifacts are created. The 104.6 MiB/no-swap check service ends inactive/dead with
+matches despite false caller lockfiles; denied tools reject, with no jobs or
+artifacts created. The 104.6 MiB/no-swap check service ends inactive/dead with
 an empty control group. [Exact evidence](evidence/build-provenance-20261020.json)
 does not promote native solver/hardware qualification or complete framework-
 specific runtime readiness.
 
 ### Shared campaign MCP profile conformance — 2026-10-19
 
-The existing real-SDK discovery guard now checks all 25 static shared campaign
-call sites across `scripts`, resolving 26 tool/profile pairs. This includes the
-previous finite-profile-loop exception in `verify_cad_variant_worker.py:440`.
+The real-SDK discovery guard checks all 25 static shared campaign call sites in
+`scripts` (26 tool/profile pairs), including the former finite-profile-loop
+exception in `verify_cad_variant_worker.py:440`.
 Unknown/computed profiles, mutated loop bindings and expanded runtime arguments
-fail closed rather than silently escaping the guard. Focused checks pass seven
-tests; the final full Python suite passes 225 with Ruff lint/format unchanged.
-The two earlier missing-toolchain setup failures remain preserved. No native
-campaign or Rust/package rebuild was needed; the exact existing CLI is
-source-compatible. [Scoped conformance evidence](evidence/campaign-mcp-profiles-20261019.json)
+fail closed. Seven focused tests and all 225 Python tests pass; Ruff lint/format
+are unchanged. Both earlier missing-toolchain setup failures remain recorded.
+The exact existing CLI is source-compatible; no native campaign or Rust/package
+rebuild was needed. [Scoped conformance evidence](evidence/campaign-mcp-profiles-20261019.json)
 does not qualify every framework's capability inventory or Nomad agent admission.
 
 ### Portable Python source-check environment — 2026-10-19
 
-The existing locked Nix Python check environment is now a reusable production
-output, `python-test-environment`. A cold checkout exposed three tests assuming
+The locked Nix Python check environment is reusable as the production output
+`python-test-environment`. A cold checkout exposed three tests assuming
 checkout-local `.venv` launchers (`3 failed, 220 passed`). They now use the active
-locked interpreter and its MCP sibling without changing assertions. The cold
-Atlas suite passes all 223 Python tests; Ruff lint/format pass. Nomad consumes
-the checksum-verified prebuilt closure and source-compatible CLI, with no remote
-compilation or interpreter installer. Its five scoped protocol files pass all
-15 checks, including real SDK stdio clients. The bounded test service ends
-inactive/dead with an empty control group; peak RAM is 169.2 MiB/no swap.
+locked interpreter and its MCP sibling; assertions are unchanged. The cold
+Atlas suite passes all 223 Python tests and Ruff lint/format. Nomad uses the
+checksum-verified prebuilt closure and source-compatible CLI without remote
+compilation or interpreter installation. All 15 checks across five scoped
+protocol files pass, including real SDK stdio clients. The bounded service
+ends inactive/dead with an empty control group; peak RAM: 169.2 MiB, no swap.
 [Portable-check evidence](evidence/portable-python-checks-20261019.json) binds
 source, lockfiles, package/transfer bytes, exchanged receipts and the preserved
 failure. This qualifies source checking, not solver execution or agent admission.
@@ -796,24 +787,24 @@ failure. This qualifies source checking, not solver execution or agent admission
 Commit `413fe00` separates numerical-only atmospheric receipt reconstruction from
 the strict registered-worker request/attestation gate, and repairs the adapter's
 `reference` invocation and operation-specific preopened log. The full CPU gate
-passes with 169 Python cases; the strengthened qualification prerequisite tests
-subsequently pass the complete 171-case Python gate. Source captures and check
-logs remain under `harbor-cad-resume-20261007/source-verification-7` and `-8`.
+passes with 169 Python cases; strengthened qualification prerequisite tests then
+pass the full 171-case Python gate. Source captures and logs:
+`harbor-cad-resume-20261007/source-verification-7` and `-8`.
 
 `atmospheric-receipt-replay-2` independently reconstructs all nine retained native
 manufactured-source receipts, 27 seeds and 54 original component files. All 117
-numerical mutations reject, and all nine originals continue to reject at the
-strict worker-attestation gate. This numerical-only replay does not promote
+numerical mutations fail the numerical gate, and all nine originals still fail
+strict worker attestation. The numerical-only replay does not promote
 registered source execution, a package, sandbox, worker, convergence or physical
 validation. Failed `atmospheric-receipt-replay-1` remains independent. Exact hashes
 are in [diagnostic evidence](evidence/cpu-native-diagnostics-20261007.json).
 
-Normal guarded evaluation now succeeds. Build 53 compiled the CLI but failed its
+Normal guarded evaluation succeeds. Build 53 compiled the CLI but failed its
 packaged tests because the filtered source omitted `atmosphere-transfer.json`;
 `87f0a0f` retains that fixture. Build 54 then realized the current CLI and MCP but
 failed libRadtran configuration: `strictDeps` excluded the executable NetCDF
 configuration helpers from PATH. `379ec20` supplies them as native build inputs.
-Both failed build logs remain retained; exact remaining native/runtime realization
+Both failed build logs remain; exact remaining native/runtime realization
 and worker qualification are still pending. `f1c8248` exposes the transport worker
 runtime as a flake package, and `c80bd33` implements its complete registered-source
 CLI/MCP qualification campaign with independently rechecked exact prerequisites.
@@ -831,19 +822,19 @@ native/worker campaigns continue independently.
 
 ## Bounded immutable studies
 
-The first F study slice provides at most 16 explicitly named, independently
-approved CPU plans through Rust CLI and simulation/all MCP. One durable SQLite
-intent binds the original collection, profile and preflight execution identities;
-stable child keys recover partial submission through ordinary worker jobs. All
-case approvals and effective admission limits are checked before any intent or
-child is written. Changed collections or execution identities reject; cancelled,
+The first F study slice supports up to 16 explicitly named, independently
+approved CPU plans via Rust CLI and simulation/all MCP. One durable SQLite
+intent binds the original collection, profile and preflight execution identities.
+Stable child keys recover partial submissions via ordinary worker jobs. All case
+approvals and effective admission limits are checked before any intent or child
+is written. Changed collections or execution identities reject; cancelled,
 failed and foreground-interrupted children keep their original terminal jobs.
 
 The complete CPU gate in `source-verification-12` passes Rust tests, strict Clippy,
 locked build, formatting/Ruff and 173 Python tests, including real CLI/MCP study
-parity, all-case preflight refusal, restart identity and checksum exports. The
-initial study contract was observed red, and intermediate formatting/lint/test
-attempts remain separate scratch records. [Study contract](studies.md) describes
+parity, all-case preflight refusal, restart identity and checksum exports.
+Scratch records retain the initial red study contract and separate intermediate
+formatting/lint/test attempts. [Study contract](studies.md) describes
 the bounded collection and weaker foreground guarantees. Exact packaged native
 study execution and equal-accuracy optimization remain independent gates.
 
@@ -857,17 +848,17 @@ freezing and spectral CLI/MCP worker gates. Both enclosing attempts retain exit
 original energy gate; snow failed the historical DAT-mutation-refusal assertion.
 Build 57 independently refused behind the existing Canix evaluation guard.
 
-The coupling fixture now explicitly refines its native integration to 1.25
+The coupling fixture explicitly refines native integration to 1.25
 seconds. Separate exact-driver diagnostics pass both blocks at that step and
 0.625 seconds with decreasing original temperature/energy errors and unchanged
-`0.02` gates. The historical thermal verifier now requires registered original
+`0.02` gates. The historical thermal verifier requires registered original
 mesh/DAT/JSON bytes and complete native/retained schedules; changed/missing
 original and receipt-substitution regressions pass. The complete CPU gate in
 `source-verification-13` passes Rust tests, strict Clippy, locked build,
-formatting/Ruff and 173 Python tests. These source repairs require fresh packaged
-snow/coupling worker campaigns before their acceptance.
+formatting/Ruff and 173 Python tests. Acceptance requires fresh packaged
+snow/coupling worker campaigns.
 
-The fresh guarded `c8-2` exact-package repair campaign now passes prescribed-snow
+Fresh guarded exact-package `c8-2` passes prescribed-snow
 native and complete CLI/MCP worker gates, one-way thermal/contact worker gates
 and the bounded native thermal study. [Checksummed evidence](evidence/repaired-workers-20261008.json)
 binds the repaired CLI/MCP, original independent runtimes, campaign source and
@@ -875,18 +866,18 @@ all reports. Snow rejects changed original DAT during historical qualification.
 The coupled solve uses the refined explicit step and reconstructs both original
 thermal sources, conservative projections and original contact fields.
 
-The study records two independently verified native cases and their exact
+The study records two independently verified native cases, their exact
 120-second node comparison (`0.0005008012855682864 K`), original bundles,
-kernel resource measurements and complete restart/terminal-child recovery.
-The case CPU usages are `14,334,028` and `27,816,472` microseconds with job-cgroup
-peaks `64,479,232` and `89,042,944` bytes. These are single-case refinement
-measurements, not equal-accuracy optimization acceptance. All scoped campaign
-reservations and runtime roots close; physical validation remains unqualified.
+kernel measurements and complete restart/terminal-child recovery.
+CPU usage: `14,334,028` and `27,816,472` microseconds; job-cgroup peaks:
+`64,479,232` and `89,042,944` bytes. These measure single-case refinement,
+not equal-accuracy optimization acceptance. All scoped reservations and runtime
+roots close; physical validation remains unqualified.
 
 ## Prescribed snow/opening geometry
 
 `case validate-snow-openings` and simulation/all MCP `snow_openings_validate`
-now evaluate explicit named planar apertures against bounded prescribed closed
+evaluate explicit named planar apertures against bounded prescribed closed
 snow prisms. [The geometry contract](snow-openings.md) binds original SI-capable
 inputs and provenance, preserves closed-plane tangency and thin remaining slits,
 and counts overlapping projected coverage once. Four Rust tests compare 64
@@ -895,26 +886,26 @@ axes/units and refuse unresolved spans, unknown physics and oversized responses.
 Real CLI/MCP parity and typed refusals pass through the same worker.
 
 The complete `source-verification-16` CPU gate passes Rust tests, strict Clippy,
-locked build, formatting/Ruff and 174 Python tests. This closes the explicit
+locked build, formatting/Ruff and 174 Python tests. This closes explicit
 prescribed planar blockage calculation; blocked-opening flow, permeability and
-automatic convection inference remain outside that geometric model. No native
-solver execution or physical validation is inferred from the area report.
+automatic convection inference remain outside that geometric model. The area report implies neither native
+solver execution nor physical validation.
 
 ## Equal-accuracy CPU execution profile measurements
 
-The guarded `c8-4/equal-accuracy` exact-package campaign passes 12 original
+Guarded exact-package `c8-4/equal-accuracy` passes 12 original
 native thermal solves with identical approved science, mesh, all retained times
 and point IDs. Original temperatures agree exactly, below the independent
-`1e-12 K` comparison gate; every solve separately passes unchanged temperature/
-energy and historical original-byte gates and releases its reservation/root.
+`1e-12 K` comparison gate. Each solve independently passes unchanged
+temperature/energy and historical original-byte gates and releases its reservation/root.
 Five paired repetitions after one retained warmup per profile yield medians of
 `16.353552431042772 s` at one core and `15.458660325035453 s` at two cores through
 checksum-verified export. Observed maximum job RAM is `71,417,856` versus
 `192,008,192` bytes. [Evidence](evidence/equal-accuracy-cpu-20261008.json)
 binds the complete originals, package/runtime/campaign identity, samples and
-separate kernel measurements. This closes the bounded fixed-case CPU profile
-comparison in F; GPU/JIT optimization and other workloads remain independent
-unqualified gates. Dispatch defaults and scientific approvals are unchanged.
+separate kernel measurements. The bounded fixed-case CPU profile comparison in
+F is complete; GPU/JIT optimization and other workloads remain separately
+unqualified. Dispatch defaults and scientific approvals are unchanged.
 
 ## Controlled native CAD-copy variants
 
@@ -926,7 +917,7 @@ provenance before acknowledgment, under shared staging admission. Only fixed
 native box dimensions are editable. Patched FreeCAD recomputes the copied
 document and Rust independently verifies original/recomputed bounds, volume,
 named regions, placement and closed originals before publication and historical
-qualification. No solver or physical-validation status is inferred.
+qualification. This implies no solver or physical-validation status.
 
 The full `source-verification-20` gate passes Rust tests, strict Clippy, locked
 build, formatting/Ruff and 186 Python tests. New storage tests cover original
@@ -934,17 +925,17 @@ mutation, acknowledgement identity and preserved unverifiable staging orphans;
 contract tests reject older-version injection, resource understatement and
 foreign physics. Python allowlist tests refuse extra objects, formulas,
 assemblies and changed original context before recompute. Exact native variants,
-reimport correspondence and worker lifecycle remain independently unqualified
-until the rebuilt importer/CLI/MCP and matching campaign execute. See
+reimport correspondence and worker lifecycle each need qualification by running
+the rebuilt importer/CLI/MCP and matching campaign. See
 [controlled variants](cad-variants.md).
 
-The original/export verifier additionally rejects coherent false recompute
-metadata and substitutions of all nine bound original/provenance files. The
-persisted envelope fixtures do not claim native execution. `source-verification-19`
+The original/export verifier rejects coherent false recompute metadata and
+substitutions of all nine bound original/provenance files. Persisted envelope
+fixtures do not claim native execution. `source-verification-19`
 retains a failed assertion using a nonexistent error-code spelling; gate 20
 confirms the real CLI/MCP worker emits the existing typed `unqualified` refusal.
-Build 61 retains the independent Canix evaluation-lock refusal; it is not a
-package-build or physics failure.
+Build 61 records a separate Canix evaluation-lock refusal, not a package-build
+or physics failure.
 
 | Slice   | Acceptance                                                                                       | State                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -959,45 +950,45 @@ package-build or physics failure.
 | P7 / E  | native atmosphere/spectral irradiance/dose slice                                                 | isolated CPU spectral and libRadtran original direct/diffuse reference plus registered-source worker pass `c8-26`; original-CAD direct-only opaque Lambertian irradiance/power/dose passes `c8-29`; GPU spectral, general interreflection and physical material lifetime remain unqualified                                                                                                                                              |
 | P8 / F  | bounded studies, retention/recovery/resume, measurements and product closure                     | bounded immutable native studies/lifecycle/resource gate passes `c8-2`, fixed-science equal-accuracy profile comparison `c8-4`; active runtime roots/shared reservations and failure originals are retained; actual logout/reboot, solver checkpoint/resume, broader GPU measurements and final product closure remain separate                                                                                                          |
 
-The next results slice adds strict registered-v6 `results sample-thermal` and
-`compare-thermal` plus matching results-profile MCP tools. Complete JSON histories
-are independently checked against their authoritative DAT counterparts; the
-complete native schedule/node coverage is separately verified. Only declared
-field-observation times authorize sampling. Native time-serialization
-error is exposed separately from exact requested times; signed comparisons keep
-both physical states. Treefmt, full CPU checks (81 Python cases) and generated
-Simit CI drift pass. The first development diagnostic exposed the differing
-JSON observation/DAT energy schedules and remains retained as failed evidence.
-The corrected diagnostic matches both qualified thermal jobs at 10/120 s and
-their signed differences, including generated report-schema checks. Build 32
+The next slice adds strict registered-v6 `results sample-thermal`,
+`compare-thermal` and matching results-profile MCP tools. Independent checks
+compare complete JSON histories against authoritative DAT and separately verify
+complete native schedule/node coverage. Only declared field-observation times
+authorize sampling. Results report native time-serialization error separately
+from exact requested times; signed comparisons keep both physical states.
+Treefmt, full CPU checks (81 Python cases) and generated Simit CI drift pass.
+The retained first development diagnostic failure exposed differing JSON observation/DAT
+energy schedules. The corrected diagnostic matches both qualified thermal
+jobs at 10/120 s and their signed differences, including generated
+report-schema checks. Build 32
 predates that correction. Static regression `results-4` passes eight field checks
 and 40 rejections. Corrected build 33 passes `thermal-results-2` with eight field
 checks and 52 rejections; build 34 also repeats the complete thermal gate.
 
-Source-bound `results moisture` and matching results-profile MCP now reduce
+Source-bound `results moisture` and matching results-profile MCP reduce
 complete geometrically verified native thermal box surfaces at an exact retained
-time. Air inputs, missing data and justified inapplicability remain explicit;
-subzero surfaces retain the separate unsupported ice/frost status. The full CPU
+time. Air inputs, missing data and justified inapplicability stay explicit.
+Subzero surfaces keep the separate unsupported ice/frost status. The full CPU
 gate (82 Python cases), Treefmt and Simit drift pass. A retained development
 diagnostic checks both thermal jobs, native surface minima and all three
 assessment branches. Build 34 passes `moisture-results-1` with 44 thermal/surface
-checks and 62 rejections, including all six complete surfaces. All query gates
+checks and 62 rejections, covering all six complete surfaces. All query gates
 leave the original closed source trees and copied database records unchanged.
-Exact identity/report hashes are in [result evidence](evidence/thermal-results-cpu.json).
+[Result evidence](evidence/thermal-results-cpu.json) records exact identity/report hashes.
 
 Native `wetting-native-7` passes at build 31 with unchanged scientific gates and
-explicit equal-duration refinements. `wetting-worker-1` fails before solve due
-to its preopened stage log. Repair `8ee49c2` passes the full CPU gate (86 Python
+explicit equal-duration refinements. The preopened stage log blocks
+`wetting-worker-1` before solve. Repair `8ee49c2` passes the full CPU gate (86 Python
 cases). Build 35 passes `wetting-native-8` with all six solves, twelve rejections
-and both refinement sequences. `wetting-worker-2` exposes the same preopened log
-at the C++ directory guard and fails before solving. Repair `7fb436c` tests the
+and both refinement sequences. The same preopened log trips the C++ directory
+guard; `wetting-worker-2` fails before solving. Repair `7fb436c` tests the
 actual native guard without OpenLB/hardware, including valid worker/standalone
 layouts and seven stale/alias/type rejections. Build 40 will repeat the complete
 native gate across both initial directory layouts, then its matching worker gate.
-All failed native campaigns and both worker attempts remain retained independently.
+All failed native campaigns and both worker attempts remain separate records.
 
-The latest full CPU gate passes with 95 Python cases, Clippy warnings denied,
-locked Rust build/tests, formatter and linter checks. `contact-native-2` passes
+The latest full CPU gate passes 95 Python cases, Clippy with warnings denied,
+locked Rust build/tests, formatting and lint. `contact-native-2` passes
 at build 37; v10 contact CLI/MCP/worker packaging is in progress at build 38.
 Complete native C3D8 temperature projection conserves the source material's
 thermal capacitance, retains independent pointwise approximation loss and binds
@@ -1016,9 +1007,9 @@ cover nonuniform capacitance weighting, exact schedules, source/report mutation,
 older-schema capability rejection, immutable plan identities and real CLI/MCP
 planning. Exact-package native coupling qualification is pending.
 
-The earlier launcher directory, original native reports and most worker state
-files under the recorded scratch paths are absent. Historical committed hashes
-remain historical evidence; missing artifacts cannot support fresh rechecks.
+The recorded scratch paths lack the earlier launcher directory, original
+native reports and most worker state files. Committed hashes remain historical
+evidence; missing artifacts cannot support fresh rechecks.
 New campaigns use protected `harbor-cad-resume-20261007` source captures and
 fresh output names. `wetting-native-9` now passes all six solves and twelve
 rejections, including standalone and preopened-worker-log directory layouts.
@@ -1027,19 +1018,19 @@ gates pass; fresh original fields and the report are retained. See the
 `recovered_standalone` entry in [wetting evidence](evidence/wetting-native-cpu.json).
 Follow-on CPU requalification uses the normal bounded host lease. Version-11
 implementation `0d995d6` passes all Rust tests, strict Clippy, 97 Python cases,
-Treefmt, Simit drift and whitespace checks. New package evaluation has been
-refused at 15, 18 and 19 GiB available against the required 24 GiB start headroom;
-build-41 captures the exact `0d995d6` request and rejection. Exact guarded
+Treefmt, Simit drift and whitespace checks. New package evaluation refused at
+15, 18 and 19 GiB available against the required 24 GiB start headroom. Build-41
+records the exact `0d995d6` request and rejection. Exact guarded
 packaging remains pending.
 
-Fresh `contact-native-3` and `thermal-native-7` reports now retain replacement
-originals for the missing historical scratch. Contact passes 15 solves, eight
+Fresh `contact-native-3` and `thermal-native-7` reports retain replacement
+originals for missing scratch evidence. Contact passes 15 solves, eight
 rejections and five fixed-law spatial assessments. Thermal passes eight solves,
 nine rejections and its separate original-field, energy, spatial and temporal
 gates. Maximum thermal temperature/energy errors are 0.0075584/0.0153847 against
-the unchanged 0.02 limits; successive temporal differences decrease with
-observed order 0.999904. The exact report/runtime identities are recorded in
-[recovery evidence](evidence/native-recovery-20261007.json). Later worker and
+the unchanged 0.02 limits; successive temporal differences decrease at observed
+order 0.999904. [Recovery evidence](evidence/native-recovery-20261007.json)
+records exact report/runtime identities. Later worker and
 projection campaign stages remain separate gates.
 
 The recovery campaign completed all five subprocesses successfully. Fresh
@@ -1050,8 +1041,8 @@ qualification, exports, owned failures/cancellation and reservation release.
 original-field mutation/loss rejection from the retained thermal jobs; source
 bytes and database counts remain unchanged. These gates bind the recovery
 CLI/MCP packages recorded in recovery evidence; they do not qualify the new
-v11 package or repaired typed MCP errors. Guarded build-42/build-43 were refused
-at 21 GiB headroom; both attempt logs are retained.
+v11 package or repaired typed MCP errors. Guarded build-42/build-43 refused at
+21 GiB headroom; both logs remain.
 
 ## Freezing queries and prescribed snow continuation
 
@@ -1063,17 +1054,17 @@ development replay accepts the same six attempt-10 native cases as the Python
 verifier; its receipt/sandbox fields are explicit fixture scaffolding and do not
 qualify a runtime, worker or sandbox. Exact production gates remain pending.
 
-The prescribed dry-snow planning slice uses the supported native plane-wall
-thermal solver with an approval-bound series resistance, explicit omitted-storage
-screens and conservative subzero applicability. Full CPU verification passes
+Prescribed dry-snow planning uses the supported native plane-wall thermal solver
+with approval-bound series resistance, explicit omitted-storage screens and
+conservative subzero applicability. Full CPU verification passes
 all Rust tests, strict Clippy, locked build and 112 Python tests, including real
 CLI/MCP approval/error parity. Treefmt, Nix syntax, Simit drift and whitespace
-checks pass. The [snow reference](snow-reference.md) defines its limited scope
-and dedicated native campaign; exact native/worker and physical qualification
-remain pending. D also requires separate blocked-opening geometry and broader
+checks pass. The [snow reference](snow-reference.md) defines the limited scope
+and dedicated native campaign. Exact native/worker and physical qualification
+remain pending. D also needs separate blocked-opening geometry and broader
 environmental comparisons.
 
-Source-bound `results retain-wetting` and matching result-profile MCP now retain
+Source-bound `results retain-wetting` and matching result-profile MCP retain
 complete original phase/velocity distributions through an explicit translated
 nodal extrusion, with original byte identities, signed overshoot accounting and
 an independent `1e-10` mass conservation gate. Missing native temperature and
@@ -1085,27 +1076,27 @@ remain pending independent qualification.
 
 ## External qualification prerequisites
 
-The E reference now has a strict Rust SI/angular-source contract and matching
-CLI/MCP preparation. Exact piecewise-linear optical-product quadrature preserves
-absorbed heating separately from ageing-weighted dose, with explicit sensor area
+The E reference defines a strict Rust SI/angular-source contract with matching
+CLI/MCP preparation. Exact piecewise-linear optical-product quadrature keeps
+absorbed heating separate from ageing-weighted dose, with explicit sensor area
 and prescribed complete temporal amplitude. UV nm/metre conversions, cosine/
 occlusion/isotropic references and real protocol rejection tests pass the full
 CPU gate (45 Rust unit tests plus integration suites, strict Clippy, locked build
 and 112 Python tests). Treefmt, Ruff, pinned Simit drift and whitespace checks
-pass. Official Mitsuba 3.9.1 / Dr.Jit 1.5.0 wheel identities and pinned spectral
-plugin semantics are recorded in [spectral reference](spectral-reference.md).
+pass. The [spectral reference](spectral-reference.md) records official Mitsuba
+3.9.1 / Dr.Jit 1.5.0 wheel identities and pinned spectral plugin semantics.
 Native packaging, transport, reflection, atmospheric integration and GPU
 evidence remain unqualified.
 
-The standalone spectral CPU adapter and original-field campaign are implemented,
-with independent Simpson optical-product quadrature, native emitter visibility
+The standalone spectral CPU adapter and original-field campaign implement
+independent Simpson optical-product quadrature, native emitter visibility
 and unchanged EXR spectral round trips. Pure CPU gates pass 123 Python tests,
 all Rust tests, strict Clippy, locked builds, Ruff/Treefmt and pinned Simit drift.
 Build 45 refused evaluation at 12 GiB combined headroom against the normal 24 GiB
 start gate, before realization. Snow-native-2 and retained-phase-1 both timed out
 without execution behind the Atlas lease held by PID 3337737,
 `chaosbox-full-snapshot-sync`, on `/run/lock/canix/switch.lock`. Native qualification
-remains pending normal lease release/headroom; all refusal logs are retained.
+awaits normal lease release/headroom. All refusal logs remain.
 
 Protocol repair `e51c02a` preserves valid request IDs on nested schema failures,
 duplicate-field rejection and strict empty operations; the real MCP regression
@@ -1113,34 +1104,34 @@ passes. Reflection commit `98690d4` retains uncovered sky and explicit UV disk
 reflectance, separately bounding finite sensor footprint and illumination
 shadow. The full CPU gate passed with 124 Python cases.
 
-The independent version-13 directional spectral worker slice binds approved
+The independent version-13 directional spectral worker binds approved
 angular source, geometry, optical curves, three seeds and complete prescribed
-dose history through `spectral → bundle`. CLI/MCP plan/approval parity, canonical
-authority rejection, immutable resource minima and native closure retention are
-implemented. Rust independently verifies every original CSV sample/knot and
+dose history through `spectral → bundle`. It implements CLI/MCP plan/approval
+parity, canonical authority rejection, immutable resource minima and native
+closure retention. Rust independently verifies every original CSV sample/knot and
 registered identity, reconstructs optical products/dose and prevents manufactured
-receipt promotion. The full CPU gate passed with 47 Rust unit tests plus all
-integration suites, strict Clippy and 126 Python tests; pinned Simit drift and
+receipt promotion. The full CPU gate passed 47 Rust unit tests, all integration
+suites, strict Clippy and 126 Python tests; pinned Simit drift and
 both touched Nix files parse. Review exposed ordinary native sum drift at 65536
 samples; compensated Float64 reduction preserves original Float32 knots and the
 existing scientific gate. Its red/green regression and binding-policy check pass.
 Exact packaged standalone/worker execution remains pending.
 Build 46 refused before evaluation at 9 GiB combined headroom against 24 GiB;
 spectral ABI attempt 2 refused before execution behind the same Atlas lease.
-Exact-package worker qualification is wired through
-`scripts/verify_spectral_worker.py`, requiring the complete matching native
-angular/reflection/refinement prerequisite. Build 47, at committed worker source
-`3ad8dbc`, refused before evaluation at 10 GiB headroom. Consolidated original
-command/log hashes are in [prerequisite refusal evidence](evidence/qualification-refusals-20261007.json).
+Exact-package worker qualification uses `scripts/verify_spectral_worker.py` and
+requires the complete matching native angular/reflection/refinement prerequisite.
+Build 47 at worker commit `3ad8dbc` refused before evaluation at 10 GiB headroom.
+[Prerequisite refusal evidence](evidence/qualification-refusals-20261007.json)
+consolidates original command/log hashes.
 
-The source-built spectral native diagnostic also refused before execution after
-its bounded 1800-second Atlas lease wait; its original refusal identity is now
-retained in the same evidence file. Independent source work has established the
-official content pin and inspected public CPU DISORT APIs for libRadtran 2.0.6.
+The source-built spectral native diagnostic refused before execution after a
+bounded 1800-second Atlas lease wait. The same evidence retains its original
+refusal identity. Independent source work pinned official content and inspected
+public CPU DISORT APIs for libRadtran 2.0.6.
 The [molecular UV reference](atmosphere-reference.md) retains full original
 anisotropic angular radiances, explicit source/profile/solar units and provenance,
 native Float32/text resolution and independent diffuse-flux/cosine-law gates.
-Strict Rust CLI/MCP validation and isolated native packaging are implemented;
+Source implements strict Rust CLI/MCP validation and isolated native packaging;
 exact native execution, separate convergence and angular transport integration
 remain unqualified.
 Full CPU verification passes with 129 Python tests, the new Rust atmospheric
@@ -1148,15 +1139,15 @@ contract and all existing Rust suites, strict Clippy, locked build, pinned Simit
 drift, Nix syntax and whitespace. The official archive and all twelve selected
 source/data hashes match retained originals. Native decimal-wavelength resolution
 and source-energy rejection tests were observed red before the focused fixes.
-The exact atmospheric campaign is now wired for twelve native cases, separate
+The exact atmospheric campaign is set up for twelve native cases, separate
 stream/angular-shape/wavelength refinement and eight pre-output rejections.
 Original AFGL data/native executable identities and compact receipt field
 metadata preserve authoritative angular arrays in files. Guarded build 48,
 including the new atmospheric outputs, refused before evaluation at 9 GiB
-combined headroom. Atlas lease PID `3337737` remained active at the subsequent
-inspection. All scientific/package qualification stays pending these prerequisites.
+combined headroom. Atlas lease PID `3337737` was still active on recheck.
+These prerequisites still block scientific/package qualification.
 
-Version-14 atmospheric worker source integration is implemented: immutable
+Version-14 atmospheric worker source implements immutable
 `atmosphere → bundle` approvals, authority-before-runtime admission, separate
 closure/sandbox policy, original full-sphere fields with registered units and
 wavelength/solid-angle association, independent Rust field/energy reconstruction
@@ -1167,26 +1158,26 @@ parity and authority refusal, pinned Simit drift and touched Nix syntax. Exact
 packaged native atmospheric worker execution and atmospheric-to-Mitsuba transport
 remain pending; manufactured numerical fixtures cannot promote runtime status.
 
-The exact atmospheric worker qualification campaign is wired for matching
+The exact atmospheric worker qualification campaign is set up to verify matching
 standalone originals and separately reconstructed stream/angular/spectral
 refinements, CLI/MCP parity, immutable approval/refusal, restart, native-tree
 death/cancellation, checksum export and resource release. Its API/signature and
 refinement-error/changed-original regressions pass; development runners refuse
 before output creation. Guarded build 49 binds `2cace05` and refused before Nix
-evaluation at 8 GiB combined headroom against the 24 GiB start minimum. The
-standalone and worker atmospheric campaigns remain unexecuted.
+evaluation: 8 GiB combined headroom against the 24 GiB start minimum. Neither
+standalone nor worker atmospheric campaign has run.
 
 Atlas released its lease before snow attempt 3 and retained-phase attempt 2.
-Both launched under the normal lease/resource controls and exposed campaign
-prerequisite defects, preserved in [launch-repair evidence](evidence/campaign-launch-repairs-20261007.json).
+Both launched under normal lease/resource controls and exposed prerequisite
+defects recorded in [launch-repair evidence](evidence/campaign-launch-repairs-20261007.json).
 The standalone thermal runtime now supplies the closure needed by the snow
 sandbox. Development retained-phase MCP keeps its virtualenv interpreter path;
 a real clean-environment child import verifies the SDK ABI. All 133 Python tests,
 lint/format checks and thermal Nix syntax pass. These source repairs require
 corrected package/campaign execution before qualification.
 
-Registered native atmospheric originals now support a strict read-only
-anisotropic transfer preparation through Rust CLI and the results MCP profile.
+Registered native atmospheric originals support strict read-only anisotropic
+transfer preparation via Rust CLI and the results MCP profile.
 The descriptor preserves the native direct/diffuse split and full-sphere angular
 midpoints, original source/receipt/execution identities and explicit receiver
 orientation. Original-to-emitter values are back-reconstructed under `1e-10`;
@@ -1196,15 +1187,15 @@ tests pass. Exact original worker qualification is wired to independently check
 four receiver normals and mutation refusal; native Mitsuba transport remains
 pending and the preparation reports `executed=false`.
 The full CPU gate passes with 49 Rust unit tests, all integration suites including
-four transfer references, strict Clippy, locked build, formatting/lints and 134
-Python tests; pinned Simit drift is clean. A real results MCP regression also
-verifies the repaired CLI/worker typed rejection of unknown fields, including
-null. Failed retained-phase attempt 4 is preserved as a failure.
+four transfer references, strict Clippy, locked build, formatting/lints and
+134 Python tests. Pinned Simit drift is clean. A real results MCP regression
+verifies repaired CLI/worker typed rejection of unknown fields, including
+null. Retained-phase attempt 4 remains recorded as failed.
 
 After bounded lease waits, retained-phase attempt 3 and spectral diagnostic 2
 refused behind Atlas lease PID 944486. Build 50 refused before evaluation at
-9 GiB combined headroom. Their immutable commands/logs remain in
-[prerequisite evidence](evidence/qualification-refusals-20261007.json).
+9 GiB combined headroom. [Prerequisite evidence](evidence/qualification-refusals-20261007.json)
+retains their immutable commands/logs.
 
 - Multi-GPU KFD exclusion needs multiple supported live devices and matched
   running-kernel source evidence. The observed host exposes one live AMD KFD GPU.
@@ -1221,31 +1212,31 @@ refused behind Atlas lease PID 944486. Build 50 refused before evaluation at
 
 ## Original-midpoint native spectral transport continuation
 
-The separate atmospheric-spectral adapter and operation-only package outputs now
+The separate atmospheric-spectral adapter and operation-only package outputs
 preserve every original direct/diffuse midpoint, native emitter identity, source
 PDF and four-wavelength Float32 packet. Independent reconstruction requires both
 canonical component artifacts, the actual rectangular sensor footprint and the
-source-derived emitter PMF. Eight review reproductions failed before repair and
-pass afterward, including empty/missing/duplicated originals, renamed artifacts,
+source-derived emitter PMF. Eight review reproductions went from fail to pass
+after repair, including empty/missing/duplicated originals, renamed artifacts,
 extra reported components, compensated PDF/weight substitution and off-rectangle
-points. The campaign now has nine manufactured-source native cases, including
+points. Nine manufactured-source native cases cover
 positive direct illumination, empty diffuse scenes, mixed illumination and six
 varying spectral knots with separate optical curves. These source checks do not
 qualify native renderer execution or registered atmospheric sources.
 
 The complete bounded CPU gate passes all Rust tests, strict Clippy, locked build,
 Treefmt, Ruff and 153 Python tests; pinned Simit drift and both touched Nix files
-pass. Original commands/logs are retained at
-`harbor-cad-resume-20261007/source-verification-1`. Additional entrypoint checks
+pass. Original commands/logs: `harbor-cad-resume-20261007/source-verification-1`.
+Entrypoint checks also
 cover checksum/duplicate-field/isolation/read-only refusal before native outputs.
 Exact package realization, guarded native API execution and the independent
 version-15 registered-source transport approval remain pending.
 
 Build 51 and the three later lease refusals (`retained-phase-5`,
-`spectral-native-diagnostic-3`, `cpu-remainder-1`) are now consolidated in the
+`spectral-native-diagnostic-3`, `cpu-remainder-1`) appear together in
 [prerequisite evidence](evidence/qualification-refusals-20261007.json). All exited
-1 before evaluation or native execution; the 3600-second remainder wait did not
-start a systemd service. Their originals remain independent from future retries.
+1 before evaluation or native execution. The 3600-second remainder wait started
+no systemd service. Originals remain separate from retries.
 
 ## Native diagnostic recovery and unchanged scientific gates
 
@@ -1253,8 +1244,7 @@ The normal Atlas lease is available again. `cpu-remainder-2/retention` passes
 16 original-source phase/velocity extrusions and 14 CLI/MCP rejections. Source
 bytes and database counts `[4,32,74]` remain unchanged; maximum mass-conservation
 error is `2.220446049250313e-16` at the unchanged `1e-10` gate. Its source-built
-CLI and Python-module MCP remain development-only, and no cooling solve is
-claimed.
+CLI and Python-module MCP remain development-only; this claims no cooling solve.
 
 `spectral-native-diagnostic-5/atmospheric-spectral` passes nine manufactured
 native midpoint cases and 27 seed observations at the unchanged `0.02` gate,
@@ -1264,8 +1254,8 @@ spectral campaign then exposed and repaired named EXR ordering, exact-zero
 irregular-plugin rejection and a qualifier reading the CLI stdout error envelope
 from stderr. `spectral-native-diagnostic-8` passes 11 cases, 33 observations,
 11 pre-output rejections and decreasing three-level isotropic sampling error.
-The named EXR comparisons remain bit-exact; zero optical spectra use the pinned
-uniform plugin over their original wavelength band with no invented epsilon.
+Named EXR comparisons stay bit-exact. Zero optical spectra use the pinned
+uniform plugin over their original wavelength band, with no invented epsilon.
 
 Snow's original `1e-8` geometry gate exposed OCC bounding-box padding in the
 transient thermal mesh launcher. Commit `677127c` uses the existing exact planar
@@ -1273,15 +1263,16 @@ vertex API and preserves the gate. `snow-source-diagnostic-1` then passes six
 native solves, eight rejections, decreasing n2/n4/n8 continuum errors and
 separate fixed-mesh temporal differences with observed order `0.9987997501061895`.
 Maximum energy error is `0.019576357114523216` below the unchanged `0.02` limit.
-This explicitly recorded read-only source overlay uses the recovery native
-dependencies and does not qualify the old packaged adapter or a sandbox.
+The record identifies the read-only source overlay and its recovery native
+dependencies. This qualifies neither the old packaged adapter nor a sandbox.
 
-All commands, report hashes, ABI/source-overlay identities, failures and scoped
-results are consolidated in [continuation evidence](evidence/cpu-native-diagnostics-20261007.json).
+[Continuation evidence](evidence/cpu-native-diagnostics-20261007.json)
+consolidates all commands, report hashes, ABI/source-overlay identities,
+failures and scoped results.
 The complete CPU gate and pinned generator/Nix checks pass at the spectral/thermal
 repair source; the additional real-CLI refusal regression passes separately.
 Build 52 includes both new atmospheric-spectral outputs and refused evaluation
-at 11 GiB combined headroom against the normal 24 GiB start requirement. Latest
-read-only headroom increased to 15.7 GiB, still below that gate. Exact production
+at 11 GiB combined headroom against the normal 24 GiB start requirement. The
+latest read-only check found 15.7 GiB, still below the gate. Exact production
 packages and repaired contact/v11/freezing/snow/spectral/atmospheric worker
 campaigns remain pending; development diagnostics do not promote them.

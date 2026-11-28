@@ -2,47 +2,46 @@
 
 `case validate-spectral-reference examples/spectral-reference.json` and
 simulation/all MCP `spectral_reference_validate` use the same Rust contract.
-They return independent analytical preparation, `executed: false`, and an
-identity binding the complete original request. Preparation does not qualify
-native transport, a solver package, GPU execution or a physical exposure.
+Both return independent analytical preparation, `executed: false`, and an
+identity binding the full original request. Neither qualifies native transport,
+the solver package, GPU execution or physical exposure.
 
 ## Source, surface and units
 
-The bounded synthetic fixture uses either a fixed collimated spectral
-irradiance with an explicit unit propagation direction, or an isotropic
-spectral radiance. Surface normal and dimensions are explicit. Spectra have
-2–64 strictly increasing samples over 200–2500 nm and cover every optical
-weight; no extrapolation or visible-RGB conversion is authorized. Inputs retain
-their units and provenance while normalization uses wavelengths in metres,
-spectral irradiance in W/(m² m) or radiance in W/(m² sr m).
+The bounded synthetic fixture uses fixed collimated spectral irradiance with an
+explicit unit propagation direction, or isotropic spectral radiance. Specify
+the surface normal and dimensions. Spectra have 2–64 strictly increasing samples
+over 200–2500 nm and must cover every optical weight; no extrapolation or
+visible-RGB conversion is authorized. Inputs retain units and provenance; normalization uses
+wavelengths in metres, spectral irradiance in W/(m² m) or radiance in W/(m² sr m).
 
 Directional incidence uses `max(0,-dot(propagation,surface_normal))`.
-Hemispherical isotropic incidence uses `pi`. A procedural full-cover occluder
-is supported only for the directional reference. A directional scalar cannot
-authorize a sky distribution, and no atmospheric angular distribution is
-collapsed or invented. libRadtran, atmospheric histories and imported surfaces
-remain separate native integration work.
+Hemispherical isotropic incidence uses `pi`. Only the directional reference
+supports a procedural full-cover occluder. A directional scalar cannot
+authorize a sky distribution; the reference neither collapses nor invents an
+atmospheric angular distribution. libRadtran, atmospheric histories and imported
+surfaces need separate native integration.
 
-Sensor power is irradiance times the explicitly prescribed area. Irradiance
-and radiant exposure remain independent of sensor area. Optical absorptivity
-and a distinct dimensionless ageing action spectrum are explicit, bounded
-piecewise-linear arrays with provenance. Incident exposure, absorbed heating
-and ageing-weighted exposure are reported separately; they imply neither
-temperature nor material lifetime.
+Sensor power is irradiance times the explicitly prescribed area; irradiance and
+radiant exposure do not depend on sensor area. Optical absorptivity and the distinct,
+dimensionless ageing action spectrum are explicit, bounded piecewise-linear
+arrays with provenance. The reference reports incident exposure, absorbed
+heating and ageing-weighted exposure separately; none implies temperature or
+material lifetime.
 
-The spectral integral of a piecewise-linear source times a piecewise-linear
-weight is integrated exactly on each shared interval. For normalized coordinate
+The reference integrates the product of the piecewise-linear source and weight
+exactly on each shared interval. For normalized coordinate
 `x` over an interval of width `d`, source `a0 + da*x` and weight `b0 + db*x`,
 the integral is `d*(a0*b0 + (a0*db+b0*da)/2 + da*db/3)`. Endpoint-product
 trapezoids would incorrectly treat the quadratic product as linear.
 
-Time dependence is an explicitly prescribed piecewise-linear nonnegative source
-amplitude, with fixed geometry, direction and optics. Its complete history starts
-at zero and ends within one year. Trapezoidal integration is exact for this
-declared amplitude model, not evidence that a measured solar history is sampled
-adequately. The example integrates 240 W/m² incident, 132 W/m² absorbed and
-170 W/m² ageing-weighted UV irradiance; its one-hour ramp has integrated
-amplitude 3600 s and absorbed exposure 475200 J/m².
+Prescribe a nonnegative piecewise-linear source amplitude, with fixed geometry,
+direction and optics. The complete history starts at zero and ends within one
+year. Trapezoidal integration is exact for this amplitude model but does not
+establish sampling adequacy for measured solar histories. The example integrates
+240 W/m² incident, 132 W/m² absorbed and 170 W/m² ageing-weighted UV irradiance.
+Its one-hour ramp has integrated amplitude 3600 s and absorbed exposure
+475200 J/m².
 
 ## Native compatibility boundary
 
@@ -70,20 +69,20 @@ qualified explicitly; a zero path-traced result is not a physical zero exposure.
 Hemispherical radiance uses the native meter/film path. Source weights remain
 spectral power quantities and are not converted through CIE photometry.
 
-The CPU contract deliberately records `scalar_spectral` and `Float32`, matching
-the upstream wheel's native types. Three distinct ordered seeds and bounded
-power-of-two sample counts are required; the declared reference tolerance cannot
-exceed 0.02. Native statistical/refinement evidence is separate from analytical
-preparation. CUDA transport and CPU/GPU agreement remain hardware-dependent,
-best-effort work; the pinned stack does not provide a Vulkan/HIP transport route.
+The CPU contract records `scalar_spectral` and `Float32` to match the upstream
+wheel's native types. It requires three distinct ordered seeds, bounded
+power-of-two sample counts and a reference tolerance of at most 0.02. Native
+statistical/refinement evidence is separate from analytical preparation. CUDA
+transport and CPU/GPU agreement remain hardware-dependent, best-effort work. The
+pinned stack has no Vulkan/HIP transport route.
 
 `nix/spectral.nix` exposes `spectral-drjit`, `spectral-mitsuba` and
-`spectral-environment-cpu` in an isolated Python-3.13 environment. Exact upstream
-wheel digests, bundled ELF dependencies and BSD notices have been inspected;
-Nix resolves external C++/atomic/zlib libraries through the immutable package
-closure and asserts the selected native CPU variant after fixup. The source
-packaging passes syntax/format checks; guarded evaluation, realization and
-closed-sandbox execution remain required before package qualification.
+`spectral-environment-cpu` in an isolated Python-3.13 environment. Inspection
+covered exact upstream wheel digests, bundled ELF dependencies and BSD notices.
+Nix resolves external C++/atomic/zlib libraries from the immutable package
+closure and asserts the selected native CPU variant after fixup. Source
+packaging passes syntax/format checks but still requires guarded evaluation,
+realization and closed-sandbox execution to qualify.
 
 ## Current verification
 
@@ -95,11 +94,11 @@ backends, extrapolation and weakened acceptance. CLI/MCP schema and typed-error
 parity use the same worker. Native packaging and execution are not qualified by
 these tests.
 
-The standalone `spectral-reference-cpu` adapter now preserves native directional
+The standalone `spectral-reference-cpu` adapter retains native directional
 emitter weights/cosines/positions as CSV and native hemispherical irradiance
 channels as Float32 EXR. The independent Python verifier uses exact Simpson
 quadrature for the piecewise-quadratic optical products, separate from the Rust
-coefficient reduction. Dose reduction uses Float64; it does not change native
+coefficient reduction. Dose reduction uses Float64 without changing native
 transport precision. The operation-specific reference sandbox grants only its
 immutable closure, a read-only request and writable output, with the shared
 eight CPU isolation canaries.
@@ -113,11 +112,11 @@ physical qualification stay separate. The explicitly marked development modes
 retain diagnostic results without qualifying immutable packages or sandboxes.
 
 OpenEXR reorders channels by name. The writer/reader check binds each scientific
-channel name to its original Float32 value and requires exact equality, retaining
-separate absorbed and ageing channels. It rejects swapped values, missing or
-duplicated names, another pixel shape and lower-precision storage. CLI refusal
-checks parse the structured `invalid_input` envelope on stdout and retain its
-original bytes; stderr contains diagnostic text only.
+channel name to its original Float32 value and requires exact equality on
+readback, keeping absorbed and ageing channels separate. It rejects swapped values, missing or duplicate names, other
+pixel shapes and lower-precision storage. CLI refusal checks parse the structured
+`invalid_input` envelope from stdout and retain its original bytes. Stderr
+contains only diagnostic text.
 
 The bounded extracted-wheel campaign `spectral-native-diagnostic-8` passes all
 11 cases, 33 seed observations and 11 native/CLI pre-output rejections. Maximum
@@ -127,9 +126,9 @@ gate. Isotropic sampling-error RMS decreases from `0.0009773395532564606` throug
 The development ABI includes explicitly hashed C++/atomic/zlib libraries and
 their SONAME links. Its LLVM initialization warnings remain in the originals;
 execution uses the requested `scalar_spectral` variant. These observations
-establish native API/numerical diagnostics, with production package, sandbox,
-worker, GPU and physical qualification still separate. Exact report and failed
-attempt identities are retained in [continuation evidence](evidence/cpu-native-diagnostics-20261007.json).
+establish native API/numerical diagnostics only. Production package, sandbox,
+worker, GPU and physical qualification remain separate. See [continuation evidence](evidence/cpu-native-diagnostics-20261007.json)
+for exact report and failed attempt identities.
 
 The complete CPU gate passes 123 Python tests, all Rust tests, strict Clippy,
 locked builds and formatter/linter checks. Native source/API, syntax and
@@ -137,8 +136,8 @@ immutable digest checks pass. Guarded build 45 refused evaluation at 12 GiB
 combined memory/swap headroom, below the required 24 GiB; no realization ran.
 The native spectral ABI diagnostic timed out before execution behind Atlas's
 host lease held by `chaosbox-full-snapshot-sync` (PID 3337737). Its original
-command, exit record and refusal log remain retained. No native spectral
-measurement has been produced by that attempt.
+command, exit record and refusal log are retained. The attempt produced no
+native spectral measurement.
 
 ## Bounded Lambertian reflection reference
 
@@ -159,15 +158,15 @@ spectral irradiance is `pi*L_lambda*(1-F+rho*F)`. Discarding the uncovered sky
 would give the wrong finite-disk reference. The source, absorbed and ageing
 integrals retain their distinct optical weights and prescribed-history dose.
 
-The full sensor footprint is finite. If `a` is its half-diagonal, disks of
-radii `R-a` and `R+a` bound the projected solid angle at every sensor point.
-This gives a conservative footprint-relative-error bound. The black sensor
-also blocks incoming disk illumination: its solid angle is at most
+The sensor has a finite footprint. Disks with radii `R-a` and `R+a`, where
+`a` is its half-diagonal, bound the projected solid angle at every sensor point
+and give a conservative footprint-relative-error bound. The black sensor also
+blocks incoming disk illumination: its solid angle is at most
 `area/h²`, giving a separate relative-error bound
 `rho*F_upper*area/(pi*h²*(1-F+rho*F))`. Their sum must stay below the explicit
 model-error limit, at most `1e-5` and at most one eighth of the numerical gate.
-An unresolved sensor/geometry combination is rejected rather than hiding this
-model error inside Monte Carlo noise.
+The reference rejects unresolved sensor/geometry combinations rather than
+hiding model error in Monte Carlo noise.
 
 The standalone native adapter constructs the actual disk and a black meter;
 native path transport, its spectral response channels and separate EXR reader
@@ -187,9 +186,9 @@ material or physical-lifetime claim.
 ## Immutable directional worker slice
 
 `case plan-spectral-reference examples/spectral-reference.json` and MCP
-`spectral_reference_plan` produce an independent version-13 plan containing
-`spectral → bundle`. Approve its exact digest and use ordinary `job submit` /
-MCP `job_submit`; these share the durable Rust worker, returning a job ID.
+`spectral_reference_plan` produce an independent version-13 `spectral → bundle`
+plan. Approve its exact digest and submit via `job submit` / MCP `job_submit`;
+the shared durable Rust worker returns a job ID.
 Native submission requires systemd and the canonical shared admission authority.
 The immutable `runtime-spectral-worker` selects only the isolated CPU adapter
 and its operation-specific closure. The binding retains those store objects and
@@ -206,13 +205,13 @@ units and `native_surface_sample` association; seeds are never physical times.
 Historical `qualify --job ID` rechecks the original registered bytes and receipt,
 and reports execution, numerical evidence and physical validation separately.
 
-The version-13 worker is explicitly directional. Hemispherical/reflected EXRs
-retain the standalone native campaign and require separate original-reader
-worker integration. Manufactured numerical fixtures exercise corruption,
-metadata/approval drift and non-promotion; they supply no native-execution
-qualification. Exact packaged worker execution remains pending normal build and
-runtime availability. Build 46 refused before evaluation at 9 GiB combined
-headroom against the unchanged 24 GiB start gate.
+The version-13 worker handles only directional cases. Hemispherical/reflected
+EXRs stay in the standalone native campaign and need separate original-reader
+worker integration. Manufactured numerical fixtures test corruption,
+metadata/approval drift and non-promotion, not native-execution qualification.
+Exact packaged worker execution awaits normal build and runtime availability.
+Build 46 refused before evaluation at 9 GiB combined headroom against the
+unchanged 24 GiB start gate.
 
 `scripts/verify_spectral_worker.py` requires the complete exact-package standalone
 spectral report and matching native adapter/closure. It checks CLI/MCP approvals,
