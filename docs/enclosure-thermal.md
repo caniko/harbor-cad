@@ -1,10 +1,10 @@
 # Enclosure thermal on imported general solids
 
-A steady, conjugate-free conduction recipe for the outdoor enclosure: Gmsh
-meshes the registered closed solids conformally, CalculiX solves steady heat
-transfer, and Rust recomputes the receipt from the native field. It removes
-the two design-loop blockers: the box-only mesh/FEM allowlist and the imported
-FEM receipt without a temperature.
+For steady, conjugate-free enclosure conduction, Gmsh meshes registered closed
+solids conformally, CalculiX solves steady heat transfer, and Rust recomputes
+the receipt from the native field. This removes two outdoor design-loop
+blockers: the box-only mesh/FEM allowlist and the imported FEM receipt's
+missing temperature.
 
 ## Plans
 
@@ -25,17 +25,17 @@ the regular-tetrahedron count for the volume), `volume_relative_tolerance`
 from registered evidence and refuses unmapped regions; submission retains
 distinct-inode copies under `retained-solids/` like the box source.
 
-The thermal plan binds a succeeded mesh job: its plan digest, its registered
-`mesh.json` digest and an unchanged re-resolved CAD source. The thermal stage
-re-meshes with the same pinned single-thread Gmsh and refuses unless the bytes
-reproduce that digest.
+The thermal plan binds a succeeded mesh job's plan digest, registered
+`mesh.json` digest and unchanged re-resolved CAD source. The stage re-meshes
+with the same pinned single-thread Gmsh and requires bytes matching that digest.
 
 ## Mesh (`adapters/solid_mesh.py`)
 
-Each region BREP is imported with the unhealed uniform OCC scaling of
-[CAD mesh correspondence](cad-mesh.md) and must be exactly one closed solid
-whose OCC volume and bounds match the CAD evidence. `occ.fragment` makes
-touching regions share conformal interfaces; overlapping regions refuse. HXT
+The mesher imports each region BREP with the unhealed uniform OCC scaling in
+[CAD mesh correspondence](cad-mesh.md). Each region BREP must contain exactly
+one closed solid whose OCC volume and bounds match the CAD evidence.
+`occ.fragment` makes touching regions share conformal interfaces while remaining
+distinct; overlaps are refused. HXT
 (`Mesh.Algorithm3D=10`) with Gmsh and Netgen optimization produces the tetrahedra.
 The receipt (`cad-mesh-receipt.json`) reports per-region CAD and mesh volume,
 element counts, min/mean shape ratio `6√2·V/l_rms³`, Gmsh min/mean SICN,
@@ -43,10 +43,10 @@ interface areas and ambient/cavity areas. Rust re-derives orientation,
 quality, per-region volume, the exact set of unshared faces and interface
 areas from `mesh.json`, and checks the element budget.
 
-Boundary faces are labelled per CAD surface: `ambient` when at least 4 of 64
-deterministic hemisphere rays from its largest triangle escape every meshed
-solid, otherwise `cavity`. A surface is labelled as a whole, so a partly
-shaded surface takes one label; the receipt's areas make this auditable.
+Boundary faces belonging to the same CAD surface get one label, even if partly
+shaded: `ambient` if at least 4 of 64 deterministic hemisphere rays from its
+largest triangle escape every meshed solid, `cavity` otherwise. Audit the labels using the
+receipt's areas.
 
 ## Model (`adapters/enclosure_thermal.py`)
 
@@ -76,20 +76,17 @@ shaded surface takes one label; the receipt's areas make this auditable.
 - Solar (optional): `*DFLUX S` = absorptance × irradiance × max(0, n·s) on the
   same faces. A missing absorptance for any exposed region refuses planning.
 - Transparent glazing (`pc`, `pc-uv`, `pmma`) has transmittance semantics and no
-  sourced absorptance. Under solar it refuses unless the spec sets
-  `solar.transparent_solar: "deposit_incident_in_cavity"`, a conservative
-  bound (modelling assumption): the full irradiance incident on the pane's
-  sun-facing exterior faces, G × max(0, n·s) × A, is added to the internal air
-  node. A is the meshed area of those faces, so the deposit follows the
-  variant's pane size (the pilot varies `window_width` and `window_height`).
-  Nothing is reflected, absorbed in the pane or re-emitted outward, so
-  interior solar gain is an upper bound; the pane's own temperature is not
-  bounded. It requires a cavity. The receipt's `applicability.transparent_solar`
-  and the design export's `conservative_bounds` carry the
-  `conservative_bound` label. No sourced solar direct transmittance/absorptance
-  split (EN 410) was found for the library glazing; datasheets give light
-  transmission, shading coefficient or total g only, so no physically split
-  option exists.
+  sourced absorptance. A solar plan using that glazing requires a cavity and
+  `solar.transparent_solar: "deposit_incident_in_cavity"`. This conservative
+  modelling bound deposits all incident solar power, G × max(0, n·s) × A, into
+  the internal air node. A is the meshed area of sun-facing exterior pane faces,
+  so the deposit follows pane size (the pilot varies `window_width` and
+  `window_height`). With no reflection, pane absorption or outward re-emission,
+  this bounds interior solar gain from above, not pane temperature. The receipt's
+  `applicability.transparent_solar` and the export's `conservative_bounds` carry
+  the `conservative_bound` label. No sourced solar direct
+  transmittance/absorptance split (EN 410) was found for the library glazing:
+  reviewed datasheets give only light transmission, shading coefficient or total g. No physically split option exists.
 - Radiation (optional): `true` writes `*RADIATE` to ambient with each exposed
   region's emissivity; missing emissivity refuses.
 - Linearized radiation (`radiation: "linearized_lower_bound"`, conservative
@@ -103,21 +100,19 @@ shaded surface takes one label; the receipt's areas make this auditable.
   claim if it is below ambient. `applicability.radiation` and the design
   export's `conservative_bounds` carry the `conservative_bound` label.
 - Power sweep (optional `power_sweep: true`): the design loop superposes solves
-  at two heat-source powers. That is exact only for a linear model, so
-  planning refuses `power_sweep` together with `radiation: true`; the
-  linearized bound is allowed. Constant films, constant solar and the air-node
-  coupling are linear, so every nodal temperature is affine in power. Dropping
-  radiation, or crediting only its linearized lower bound, is conservative.
-  The cavity radiation bound (below) is linear too, so it is allowed.
+  at two heat-source powers, exact only in a linear model. Constant films,
+  constant solar and air-node coupling make nodal temperatures affine in power.
+  Planning refuses `power_sweep` with `radiation: true` but allows the linearized
+  exterior and cavity bounds. Omitting radiation or crediting only its
+  linearized lower bound is conservative.
 - Cavity radiation (optional `cavity_radiation: "linearized_lower_bound"`,
   conservative bound): credits board-to-wall radiation inside the cavity as a
   provable lower bound, or credits nothing.
-  - Geometry: the board is `heat_source_region`. Planning refuses unless it is
-    a convex axis-aligned box (CAD volume fills its bounding box within 1e-9),
-    and the adapter refuses unless every board boundary face is a cavity face.
-    The walls are all other cavity faces, which assumes one cavity, as the air
-    node does. Because the board is convex and fully enclosed, the view factor
-    board → walls is 1.
+  - Geometry: planning requires `heat_source_region` (the board) to be a
+    convex axis-aligned box (CAD volume fills its bounding box within 1e-9).
+    The adapter requires every board boundary face to be a cavity face.
+    All other cavity faces are walls, assuming one cavity as for the air
+    node. A convex, fully enclosed board has view factor 1 to the walls.
   - Coefficient: the two-surface grey diffuse enclosure gives
     ε_eff = 1/(1/ε_b + (A_b/A_w)(1/ε_w − 1)). It uses low-end _interior_
     emissivities. ε_w is the minimum over the wall regions, and a finished
@@ -125,27 +120,24 @@ shaded surface takes one label; the receipt's areas make this auditable.
     interiors may be uncoated (aluminium + white powder coat: 0.03). Without a
     sourced ε for the board or any wall region there is no credit, never a
     default. The credited coefficient is h_cr = 4·ε_eff·σ·Ta³.
-  - Proof: in the two-surface model the exchange is spread over face pairs in
-    proportion to area, so the net board → wall heat is
+  - Proof: the two-surface model weights face pairs by area. Net board → wall heat is
     Σ_ij ε_eff·σ·a_i·b_j/A_w·(T_i⁴ − T_j⁴). For T_i ≥ T_j, the tangent of the
     convex T⁴ at T_j gives T_i⁴ − T_j⁴ ≥ 4T_j³(T_i − T_j). If also T_j ≥ Ta,
-    this is ≥ 4Ta³(T_i − T_j). Summing over pairs, the exchange is at least
-    h_cr·A_b·(T̄_b − T̄_w), with area-mean temperatures. The adapter realises
-    exactly this term through one radiation node: board faces couple to it at
-    2·h_cr and wall faces at 2·h_cr·A_b/A_w. Equal total conductances put the
-    node at (T̄_b + T̄_w)/2, so it carries h_cr·A_b·(T̄_b − T̄_w). The term is
-    linear, so superposition stays exact.
-  - Postcondition: the pair inequality needs T_i ≥ T_j ≥ Ta for _every_ pair.
-    FE surfaces are not isothermal, so the receipt checks the extremes: the
-    minimum board-surface node must be ≥ the maximum wall node, and the
-    minimum wall node ≥ Ta. Nodes are corners plus C3D10 midsides, the
-    quadrature points. This is sufficient for every pair; comparing area means
-    would only bound the idealised isothermal-surface model, not the FE field.
-    If the check fails, the credit is invalid. The adapter and Rust both
-    refuse, so no receipt is published and the design metric stays unknown,
-    never optimistic. In a power sweep, nodal temperatures are affine in
-    power, so (min board − max wall) and (min wall − Ta) are concave. A check
-    that passes at both ends therefore holds across the whole interval.
+    this is ≥ 4Ta³(T_i − T_j). Summing gives a lower bound of
+    h_cr·A_b·(T̄_b − T̄_w) using area-mean temperatures. The adapter implements
+    this exact term with one radiation node: board faces couple at 2·h_cr
+    and walls at 2·h_cr·A_b/A_w. Equal total conductances put the node at
+    (T̄_b + T̄_w)/2, yielding h_cr·A_b·(T̄_b − T̄_w). The term is linear,
+    so superposition stays exact.
+  - Postcondition: T_i ≥ T_j ≥ Ta must hold for _every_ pair. FE surfaces are
+    not isothermal, so the receipt checks that minimum board-surface node ≥
+    maximum wall node and minimum wall node ≥ Ta. This covers every pair of
+    quadrature points (corners and C3D10 midsides). Area means would bound
+    only idealised isothermal surfaces, not the FE field. If the credit fails
+    this check, the adapter and Rust refuse it: no receipt, and the design
+    metric stays unknown. Nodal temperatures are affine in sweep power, so
+    (min board − max wall) and (min wall − Ta) are concave. Passing both ends
+    covers the whole interval.
   - CalculiX: a later `*FILM` on the same face replaces the earlier one (ccx
     2.23 manual, §7.59 `*FILM`). Each credited cavity face therefore gets one
     combined film: h_a + h_r to the sink (h_a·T_air + h_r·T_rad)/(h_a + h_r),
@@ -154,14 +146,13 @@ shaded surface takes one label; the receipt's areas make this auditable.
     (T_air, T_rad); the start Jacobian is diagonal, and in 1D this is the
     secant search. Forced-convection fluid nodes (`FxFC`) were not used: they
     need network elements, and no native run can verify them yet.
-  - In this geometry the credit rarely qualifies, for two reasons. First, a
-    board mounted on wall regions (the bosses) shares contact nodes with them,
-    and the gradient across the contact puts the board's coldest surface node
-    below the boss's hottest one. Second, at low power the sun-heated lid and
-    walls exceed the board's coldest node. Even when it qualifies, the credit
-    is small: with ε_b 0.15 and an interior ε_w 0.03, ε_eff ≈ 0.11, so
-    h_cr ≈ 0.77 W/(m²·K) at the hot point. That is below the 1.2 W/(m²·K)
-    cavity film, about 5.8 mW/K on the analogue's 7.5e-3 m² board.
+  - The credit rarely qualifies here. The board shares contact nodes with the
+    bosses (wall regions), and the contact gradient puts its coldest surface
+    node below the hottest boss node. At low power, the sun-heated lid and walls
+    also exceed the coldest board node. Even if valid, the credit is small:
+    ε_b 0.15 and interior ε_w 0.03 give ε_eff ≈ 0.11 and h_cr ≈ 0.77 W/(m²·K)
+    at the hot point, below the 1.2 W/(m²·K) cavity film. The radiation credit
+    is about 5.8 mW/K on the analogue's 7.5e-3 m² board.
 - Internal air (modelling assumption): every cavity face exchanges heat with
   one well-mixed air node through `internal_film_coefficient`. The adapter
   runs a secant search on the node temperature (a Broyden search together
@@ -169,40 +160,38 @@ shaded surface takes one label; the receipt's areas make this auditable.
   heat flow is below a tenth of the energy gate. With the fixture's bosses, the PCB also
   conducts through conformal contact. There is no CFD and no contact resistance.
 
-Every physical value must be `known` with provenance; a `missing` one refuses
-planning with its reason. Nothing is defaulted. The resolved model, with
-per-input provenance and a synthetic flag, is part of the approved plan.
+Planning requires every physical value to be `known` with provenance and
+rejects a `missing` value with its reason. There are no defaults. The approved
+plan includes the resolved model, per-input provenance and a synthetic flag.
 
 ## Outputs
 
 `fem-imported-receipt.json` (with `mesh.json`, `reference.inp`, `reference.dat`)
-reports per-region `max_k`, `min_k` and volume-weighted `mean_k`, the global
-maximum node, position and regions, the internal air temperature and secant
-history, and the energy balance: heat source + absorbed solar + glazing
-solar deposited in the cavity (`solar_cavity_w`) against film + radiation, all integrated with three edge-midpoint points per face. The
-relative error must be ≤ `energy_balance_tolerance` (≤ 1e-3), as must the
-air-node residual and, when cavity radiation is credited, the radiation-node
-residual. Rust recomputes the statistics and every energy term from
-the native field and mesh before publication. The receipt includes an
-`applicability` statement: steady state, no internal convection, effective
-internal coefficient, perfect interfaces, no condensation, moisture or mounting
-conduction. With `cavity_radiation`, the receipt also carries a block with
-board and wall areas, emissivities, ε_eff, h_cr, the radiation node and the
-postcondition extremes; Rust recomputes all of them from the mesh and field.
+reports per-region `max_k`, `min_k` and volume-weighted `mean_k`; global maximum
+node, position and regions; internal air temperature and secant history; and
+energy balance. It balances heat source + absorbed solar + cavity-deposited
+glazing solar (`solar_cavity_w`) against film + radiation, integrating with
+three edge-midpoint points per face. Relative error, air-node residual and, when
+cavity radiation is credited, the radiation-node residual must each be ≤
+`energy_balance_tolerance` (≤ 1e-3). Rust recomputes all statistics and energy terms from the native
+field and mesh before publication. `applicability` states steady state, no
+internal convection, effective internal coefficient, perfect interfaces and
+no condensation, moisture or mounting conduction. With `cavity_radiation`,
+the receipt also carries a block with board and wall areas, emissivities, ε_eff, h_cr,
+radiation node and postcondition extremes. Rust recomputes all from mesh and field.
 `applicability.cavity_radiation` and the design export's `conservative_bounds`
 carry the `conservative_bound` label.
 
 ## Verification
 
-`scripts/verify_enclosure_thermal_cpu.py` runs the recipe's boundary model,
-secant search, energy balance and statistics against four analytic references,
-each at two refinements: a 1D slab with uniform heat and film on both faces, a
-lumped cube (Bi = 1e-4), a two-region series conductance and a lumped
-internal-air chain. In CI it uses an independent pure-Python linear-tetrahedron
-solver. `--ccx PATH --ccx-version V` is the opt-in native gate: it solves the
-same CalculiX deck that the stage writes. The structured-mesh error converges
-at O(h), because the transverse resolution is fixed. Gates are 1e-2 (slab),
-2e-2 (series) and 2e-3 (lumped cases).
+`scripts/verify_enclosure_thermal_cpu.py` checks the boundary model, secant
+search, energy balance and statistics against four analytic references at two
+refinements each: 1D slab with uniform heat and film on both faces, lumped cube
+(Bi = 1e-4), two-region series conductance and lumped internal-air chain. CI uses
+an independent pure-Python linear-tetrahedron solver. The opt-in native gate
+`--ccx PATH --ccx-version V` solves the stage's CalculiX deck. Fixed transverse
+resolution gives O(h) structured-mesh error convergence. Gates: 1e-2 (slab),
+2e-2 (series), 2e-3 (lumped cases).
 
 ## Design loop
 
@@ -239,13 +228,13 @@ candidate (verified by a third solve within 0.5 K; the PCB peak binds):
 | orthotropic board                   | none                      | 2.08 W     |
 | both (pilot)                        | 10.42 W                   | 11.10 W    |
 
-The window cavity deposit and the 1.2 W/(m²·K) cavity film stay. The
-analogue's uniform board source and coarse board mesh leave little for
-in-plane spreading to do, so the orthotropic gain there is small.
+The window cavity deposit and 1.2 W/(m²·K) cavity film stay. With a uniform
+board source and coarse board mesh, the analogue gains little from in-plane
+spreading, so the orthotropic gain is small.
 
-The pilot leaves `cavity_radiation` off. On the analogue with both credits
-on, the strict postcondition fails (minimum board-surface node against
-maximum wall node, reference solver):
+The pilot leaves `cavity_radiation` off. With both credits on, the analogue's
+reference solution does not satisfy the strict radiation-credit postcondition
+(minimum board-surface node versus maximum wall node):
 
 | Case            | Board surface min | Wall max |
 | --------------- | ----------------- | -------- |
@@ -253,22 +242,21 @@ maximum wall node, reference solver):
 | window, 15 W    | 345.97 K          | 351.34 K |
 | opaque lid, 1 W | 323.27 K          | 323.96 K |
 
-Every credited solve is refused, so enabling it would turn 10.42 W / 11.10 W
-into unknown. At 15 W the wall maximum is a boss node in contact with the
-board; at 1 W the walls warmed by solar gain are hotter than the board's
-coldest node. `test_cavity_radiation_postcondition_fails_on_the_analogue`
-pins these values.
+The gate refuses every credited solve, so enabling the credit turns
+10.42 W / 11.10 W into unknown. At 15 W the hottest wall node is a boss in
+contact with the board; at 1 W solar-heated walls exceed the board's coldest
+node. `test_cavity_radiation_postcondition_fails_on_the_analogue` pins these values.
 `examples/design-enclosure-demo.json` uses `synthetic: true` values and a
 declared window. `design status`/`export` then list `synthetic_inputs`, and
 the export statement starts with `SYNTHETIC`.
 
 ## Limits
 
-This recipe is not qualified. The exact-package Gmsh/CalculiX worker gate has
+This recipe is not qualified; the exact-package Gmsh/CalculiX worker gate has
 not run. On 2026-11-05, the direct `verify_enclosure_thermal_cpu.py --ccx`
 gate passed all four analytical cases at two refinements with installed
-CalculiX 2.23 and source `3e4451d`. Exact adapter/solver hashes and the retained
-report are recorded in the sibling Intercom repository at
+CalculiX 2.23 and source `3e4451d`. The sibling Intercom repository records
+exact adapter/solver hashes and the retained report at
 `hardware/mechanical/manufacturing/cnc_hillclimb/native-reference.json`.
 That check does not qualify CAD import, Gmsh, worker containment or a product.
 The recipe does not cover

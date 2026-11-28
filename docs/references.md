@@ -1,6 +1,6 @@
 # Verification references
 
-Use these primary sources to verify APIs, security, licensing and build compatibility. Resolve immutable source revisions and hashes during implementation. Record verification evidence in the dependency manifest; these links do not establish tested compatibility.
+Use these primary sources to verify APIs, security, licensing and build compatibility. During implementation, resolve immutable source revisions and hashes. Record verification evidence in the dependency manifest; links don't establish tested compatibility.
 
 | ID  | Verify                                                                               | Primary sources                                                                                                                                                                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -20,4 +20,4 @@ Use these primary sources to verify APIs, security, licensing and build compatib
 | R14 | Nix indirect GC roots, closure retention and already-realized store objects          | https://nix.dev/manual/nix/2.28/command-ref/nix-store/realise · https://nix.dev/manual/nix/2.28/package-management/garbage-collection                                                                                                                                                          |
 | R15 | HIP runtime identities, AMD compatibility, Vulkan precision and backend selection    | https://rocm.docs.amd.com/projects/HIP/en/latest/ · https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/compatibility/compatibility.html · https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceFeatures.html · [exact-source backend decision](gpu-backends.md) |
 
-The dependency manifest must record source revision/hash, patches, license, compiler/runtime ABI, applicable security fixes, and separate build, runtime and numerical qualification evidence.
+The manifest must record source revision/hash, patches, license, compiler/runtime ABI, applicable security fixes, and separate build, runtime and numerical qualification evidence.
