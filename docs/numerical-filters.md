@@ -97,5 +97,6 @@ filter approvals, distinct copied inodes, original science/units/time, native
 reference parity, source mutations, restart/idempotency, complete-tree
 cancellation, runtime retention/admission release and checksummed export.
 Neither script establishes physical validation, instruction-level traces,
-whole-card VRAM measurement, or unsupported-filter qualification. The scripts
-have not run; the exact native build must succeed first.
+whole-card VRAM measurement, or unsupported-filter qualification. Both
+qualifiers passed for the exact packages and single AMD KFD device recorded in
+[the filter evidence](evidence/numerical-filter-hip.json).

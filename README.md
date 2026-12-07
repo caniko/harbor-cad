@@ -83,9 +83,9 @@ Use `execution_preflight` for a specific effective worker/plan and `qualify`
 for a registered job's independent evidence.
 
 The [executable framework matrix](python/tests/framework_mcp_matrix.json) maps
-all 61 tools and their exact profiles to 28 framework/runtime entries. With native
+all 71 tools and their exact profiles to 28 framework/runtime entries. With native
 programs absent from `PATH`, its real-client check validates discovery/schemas,
-rejects denied tools and exercises ten typed worker refusals. This covers the
+rejects denied tools and exercises 14 distinct typed refusal probes. This covers the
 interface, not native qualification. PaStiX4CalculiX/PaRSEC expose only
 [pinned candidate/build blockers](docs/fem-factorization-readiness.md), with no
 execution or resource estimate; Catalyst/Conduit/VTKHDF remain optional and deferred.
