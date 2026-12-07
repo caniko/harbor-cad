@@ -34,9 +34,10 @@ independent reference is exactly `T=T_initial+integral(P dt)/(rho*c*V)`.
 Tests check independently tabulated first eigenvalues, boundary identities,
 stable convolution at small time intervals and exact heater-energy integrals.
 
-Before meshing, check that the conservative maximum-principle temperature bound
-lies entirely within the supplied constant-property domain. Check native
-temperatures again. Requests must explain missing moisture inputs or justify
+The planner rejects a conservative maximum-principle temperature bound outside
+the declared constant-property material domain before meshing. The adapter
+checks native temperatures again after the solve. Requests must explain missing
+moisture inputs or justify
 why they do not apply. This recipe gives no condensate-mass, electronic boot,
 sealing or contact conclusion and cannot replace a whole-device coupled model.
 

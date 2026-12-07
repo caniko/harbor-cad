@@ -50,9 +50,9 @@ complete boundary nodes reuse the established FEM mesh verifier.
   import calls `_healShape` for uniform `gp_Trsf` scaling, then returns without
   healing when all repair flags are zero
   ([lines 5886–5901](https://github.com/live-clones/gmsh/blob/gmsh_4_15_2/src/geo/GModelIO_OCC.cpp#L5886)).
-  The adapter does not use generic `occ.dilate` for source-unit normalization:
-  it uses `gp_GTrsf` and converts analytic lines/planes into trimmed
-  curves/B-spline surfaces even for equal scale factors. Source millimetres and
+  Generic `occ.dilate` uses `gp_GTrsf` and converts analytic lines and planes
+  into trimmed curves/B-spline surfaces even for equal scale factors. The
+  adapter does not use it for source-unit normalization. Source millimetres and
   matrix-translation units remain beside SI coordinates.
 
 Source versions/hashes/ABI remain those in [FEM references](fem-references.md)

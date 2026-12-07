@@ -158,10 +158,11 @@ and Canix package validation in
 [qualification.md](docs/qualification.md) and
 [dependency-manifest.json](docs/dependency-manifest.json).
 
-The CPU native runtime excludes renderer/media closures and records its exact
-manifest and SI-normalized native plan as exportable artifacts. It copies CAD
-from one bounded descriptor, checks its approved digest and exposes it read-only, so later edits
-to the original cannot change the importer's input. Each native stage requires a
+The CPU native runtime excludes renderer/media closures. The worker records the
+exact manifest and SI-normalized native plan as exportable artifacts. For
+imported CAD inspection, it copies CAD from one bounded descriptor, checks its
+approved digest and exposes it read-only, so later edits to the original cannot
+change the importer's input. Each native stage requires a
 fresh matching adapter/backend receipt for actual execution without software fallback.
 
 `study prepare REQUEST.json --policy POLICY`, `study submit REQUEST.json

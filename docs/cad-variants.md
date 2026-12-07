@@ -21,8 +21,8 @@ staging admission, the worker retains verified distinct-inode source copies
 and provenance before acknowledging submission. The native adapter opens only
 the copy; the source is mounted read-only and native execution rechecks its
 checksum after saving the new document.
-It recovers interrupted unpublished staging only while the registered source
-remains verifiable; otherwise originals stay quarantined.
+The worker removes interrupted, unpublished staged copies only if it can still
+verify the registered source; otherwise it preserves the staged copies.
 
 Rust reconstructs expected volume, world bounds and unchanged placement from
 the original source and explicit dimensions. It checks the native original and

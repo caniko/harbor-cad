@@ -1,9 +1,9 @@
 # Bounded design loop
 
-A design envelope authorizes at most 32 ordinary immutable jobs with one human
-approval. The loop proposes parameter candidates, materializes each candidate's
-plans from the templates, waits for its jobs, extracts declared scalar metrics
-and ranks candidates. It never
+One human approval authorizes up to 32 candidate evaluations, each with up to
+five ordinary immutable child jobs. The loop proposes parameter candidates,
+materializes each candidate's plans from the templates, waits for its jobs,
+extracts declared scalar metrics and ranks candidates. It never
 schedules or executes jobs itself: children use the worker's normal `submit`
 path for binding, staging, authority and shared admission, and keep normal
 logs, cancellation, qualification and export.
