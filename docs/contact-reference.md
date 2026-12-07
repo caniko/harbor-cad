@@ -117,8 +117,9 @@ matches the complete retained JSON exactly, verifies both translated native
 blocks, all affine positive C3D8 maps and complete semantic interfaces, and
 recomputes force balance, stress, displacement and opening gates before success.
 Historical job qualification also verifies the registered original bytes.
-CLI/MCP native execution/export/restart/death/cancellation/release qualification
-remains pending at the changed packaged worker identity.
+Exact-package planar CLI/MCP native execution, export, restart, death,
+cancellation and release qualification passed in `c8-1/contact-worker` (this
+does not establish physical validation).
 
 ## One-way thermal coupling contract
 
@@ -166,7 +167,8 @@ changed source or report bytes.
 
 CPU tests include nonuniform fields with independently calculated capacitance
 weights, source replacement, schema/profile rejection and real MCP planning.
-Exact native coupling qualification remains pending. Independent thermal
-histories and uniform projected contact temperatures define a one-way
-approximation; contact pressure does not supply thermal interface conductance
-or feedback.
+Exact-package one-way coupling passed in `c8-2/thermal-contact-worker`; neither
+`c8-1/contact-worker` nor `c8-2/thermal-contact-worker` establishes physical
+validation. Independent thermal histories and uniform projected contact
+temperatures define a one-way approximation; contact pressure does not supply
+thermal interface conductance or feedback.

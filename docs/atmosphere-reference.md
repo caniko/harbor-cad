@@ -2,8 +2,10 @@
 
 The shared Rust CLI/MCP contract validates a synthetic sea-level atmospheric UV
 reference. The package includes the public CPU DISORT solver. Native execution,
-convergence and physical validation require separate evidence. Exact packaged
-native qualification is pending.
+convergence and physical validation require separate evidence. Exact-package
+native atmosphere and CLI/MCP worker qualification passed in `c8-23`, and the
+registered-source v15 Mitsuba transport chain passed in `c8-26`; GPU transport
+and physical validation remain unqualified.
 
 ## Immutable upstream contract
 
@@ -99,10 +101,11 @@ registered original bytes; manufactured fixtures do not establish runtime
 execution. At execution, the worker rechecks the actual immutable native
 executable hash. Runtime, convergence and physical validation stay separate.
 
-Exact packaged atmospheric worker execution and direct/diffuse angular
-handoff into Mitsuba remain separate acceptance work. Site-specific weather,
-solar history, aerosol/cloud profiles, measured optics, physical ageing/damage
-and GPU transport remain unqualified.
+In `c8-23`, exact-package native atmosphere and CLI/MCP worker qualification
+passed; in `c8-26`, the registered-source v15 Mitsuba transport chain also
+passed. Site-specific weather, solar history, aerosol/cloud profiles, measured
+optics, physical ageing/damage, GPU transport and physical validation remain
+unqualified.
 
 `scripts/verify_atmosphere_cpu.py` requires exact packaged planner/runtime paths.
 It independently reconstructs original hemisphere flux, checks three transparent
@@ -115,7 +118,7 @@ retain the at-most-0.02 gate and must decrease, except for an explicitly recorde
 native-serialization plateau of at most 1e-7. Eight invalid inputs must fail
 before fields appear. The campaign retains original native data, commands, exit
 codes, failed attempts, reconstructed receipts, resources and separate refinement
-assessments. It is implemented but unexecuted.
+assessments; exact-package native qualification passed in `c8-23`.
 
 `scripts/verify_atmosphere_worker.py` requires a complete matching exact-package
 standalone report and unchanged originals, including all three independent refinements.
@@ -123,8 +126,8 @@ It tests CLI and real MCP approval/submission, full angular original
 reconstruction/parity, registered mutation refusal, offline checksum export,
 tracked resource limits, worker restart, native-tree forced death and cancellation,
 reservation/runtime-root release and four plan/envelope/approval refusals.
-The shared lifecycle API/signature regression covers this entrypoint. The
-campaign remains unexecuted pending exact realization and the guarded Atlas lease.
+The shared lifecycle API/signature regression covers this entrypoint; exact-package
+CLI/MCP worker qualification passed in `c8-23`.
 
 ## Original anisotropic source handoff
 
@@ -266,8 +269,10 @@ independent receipt mutation and immutable-source/orphan-storage. Independent
 Rust packet replay at `b56592918d19a2769912a9a33439cdf7b606a51d` passed all 54
 native component files from the nine-case manufactured campaign. Report SHA-256:
 `6eebeeba008c5154204e9941f80455f96e23e1cdea94c08ba01dd6ba3d4aeb15`.
-The replay is numerical diagnostic evidence. Exact production packaging,
-registered libRadtran-source worker execution and lifecycle qualification are pending.
+The replay is numerical diagnostic evidence. In `c8-26`, the exact-package
+registered-source v15 Mitsuba transport chain passed worker execution and
+lifecycle qualification; GPU transport and physical validation remain
+unqualified.
 
 `scripts/verify_atmospheric_transport_worker.py` requires matching exact-package
 atmospheric and nine-case renderer prerequisites. Development/source-overlay
@@ -276,5 +281,6 @@ before creating worker state, then runs a fresh registered v14 atmospheric job.
 Using each operation's immutable runtime descriptor, it exercises CLI/MCP v15
 planning/submission, original source staging, restart/idempotency, independent
 packet checks, original/registered-copy mutation refusals, resource controls,
-offline exports, complete-tree forced death and cancellation. The campaign
-remains unexecuted pending verification and exact matching package realization.
+offline exports, complete-tree forced death and cancellation. The exact-package
+registered-source v15 campaign passed in `c8-26`; GPU transport and physical
+validation remain unqualified.

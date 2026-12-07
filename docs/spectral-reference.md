@@ -209,18 +209,19 @@ The version-13 worker handles only directional cases. Hemispherical/reflected
 EXRs stay in the standalone native campaign and need separate original-reader
 worker integration. Manufactured numerical fixtures test corruption,
 metadata/approval drift and non-promotion, not native-execution qualification.
-Exact packaged worker execution awaits normal build and runtime availability.
-Build 46 refused before evaluation at 9 GiB combined headroom against the
-unchanged 24 GiB start gate.
+The scoped `c8-1/spectral-worker` campaign passed for the exact version-13
+directional packages; earlier build 46 remains a historical refusal before
+evaluation at 9 GiB combined headroom against the unchanged 24 GiB start gate.
 
 `scripts/verify_spectral_worker.py` requires the complete exact-package standalone
 spectral report and matching native adapter/closure. It checks CLI/MCP approvals,
 immutable jobs, original CSV reconstruction, exact standalone/worker original
 parity, exports, source edits, worker restart, mutation rejection, effective
 controls/aggregate peaks, forced owned-tree death, cancellation and final shared
-reservation/runtime-root release. The campaign itself remains unexecuted until
-the normal packaging and Atlas lease prerequisites are available. Refused attempts
-are recorded in [the prerequisite evidence](evidence/qualification-refusals-20261007.json).
+reservation/runtime-root release. The scoped `c8-1/spectral-worker` run passed
+for the exact version-13 directional packages (hemispherical/reflected worker
+integration remains out of scope); earlier refused attempts are recorded in
+[the prerequisite evidence](evidence/qualification-refusals-20261007.json).
 
 The campaign calls the actual shared `WorkerCampaign.command/submit/wait/start`
 API and uses the packaged MCP server's environment-selected socket. An ABI-free

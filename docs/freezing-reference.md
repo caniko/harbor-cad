@@ -149,8 +149,9 @@ It requires the complete exact native campaign, then verifies successful CLI
 and real MCP jobs, immutable approvals, same-invocation worker restart,
 idempotency, original-field exports, historical mutation rejection, owned
 complete-tree forced death/cancellation, kernel resources and final admission/GC
-root release. This campaign has not run and awaits normal production-build
-headroom. Implementation and CPU tests do not qualify packaged execution.
+root release. The exact packaged worker campaign passed as
+`c8-1/freezing-worker` for the declared equal-property Stefan reference.
+Implementation and CPU tests alone do not qualify packaged execution.
 The integration at `77113a5a928aa016a98425eb38d19b2a9135df00` passes the full
 CPU gate: all Rust tests, Clippy with warnings denied, locked build, Ruff and
 111 Python tests, including real MCP approval/error parity. Treefmt, pinned Simit
