@@ -130,9 +130,12 @@ receipt's areas.
     (T̄_b + T̄_w)/2, yielding h_cr·A_b·(T̄_b − T̄_w). The term is linear,
     so superposition stays exact.
   - Postcondition: T_i ≥ T_j ≥ Ta must hold for _every_ pair. FE surfaces are
-    not isothermal, so the receipt checks that minimum board-surface node ≥
-    maximum wall node and minimum wall node ≥ Ta. This covers every pair of
-    quadrature points (corners and C3D10 midsides). Area means would bound
+    not isothermal, so the receipt checks all face nodes (corners, and for C3D10
+    also midside nodes) to verify minimum board-surface node ≥ maximum wall node
+    and minimum wall node ≥ Ta. Face quadrature uses edge midpoints for both
+    element types—C3D4 averages adjacent corners, while C3D10 reads the midside
+    nodes directly—so this nodal check bounds every pair of quadrature samples,
+    not the continuous quadratic face. Area means would bound
     only idealised isothermal surfaces, not the FE field. If the credit fails
     this check, the adapter and Rust refuse it: no receipt, and the design
     metric stays unknown. Nodal temperatures are affine in sweep power, so

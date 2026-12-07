@@ -65,11 +65,13 @@ Float64/topology round-trip evidence. CPU fallback cannot satisfy this approval.
 The opt-in qualifier has an explicit native CPU-reference command. That command
 is not a required-GPU job backend.
 
-Numerical round-trip verification does not prove gradient accuracy, convergence
-or physical validity. Linear/quadratic references, CPU/HIP comparisons,
-instruction-level traces, filter sandbox/lifecycle tests and measured whole-card
-memory remain independent B2 acceptance work. Ghost arrays, broad topology,
-cell-field averaging and general filter graphs remain outside this allowlist.
+Numerical round-trip verification alone does not prove gradient accuracy,
+convergence or physical validity. While the opt-in gates below record scoped
+exact-package passes for analytical linear/quadratic comparisons, CPU/HIP parity,
+and filter sandbox/lifecycle checks, instruction-level traces, measured
+whole-card VRAM, convergence, and physical validation remain unqualified B2
+acceptance work. Ghost arrays, broad topology, cell-field averaging and general
+filter graphs remain outside this allowlist.
 
 ## Opt-in qualification gates
 
