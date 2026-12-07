@@ -159,7 +159,9 @@ CI drift and Nix syntax checks pass. The Python/Rust manufactured-field tests
 reject changed source/geometry, incomplete or duplicate nodes, phase/enthalpy
 drift, boundary-ledger truncation, weakened gates, changed portable values/units
 and substituted checksums.
-Source-bound retained-water transfer is still pending. Pressure, volume
+The v12 Stefan reference does not accept retained wetting distributions; see
+[retained cooling](retained-cooling.md) for the separately qualified synthetic
+stationary workflow. Pressure, volume
 expansion, fracture and freeze–thaw lifetime remain outside this reference's
 applicability.
 
