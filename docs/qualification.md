@@ -355,16 +355,18 @@ and one thread, and operates only on its own job units. Exact package,
 receipt and field hashes are in [evidence/native-recovery.json](evidence/native-recovery.json).
 
 Simit revision `afb7939d925d3e8e9b8507387ada7efad6460df8` generates the hosted
-CPU workflow from `simit.toml`. The installed 0.19.0 binary rejects
-`[ci].check_command`; building an archived clean revision left the Simit
-checkout unchanged. Generated-file `--check --diff` passes. The workflow uses
-commit-pinned actions, a hash-locked uv 0.12.5 bootstrap, `rust-toolchain.toml`,
-locked Cargo/uv dependencies and explicit Python 3.13.15. Public hosted runners
-with read-only repository access run formatters, lints, CPU
-contract/path/admission/export tests and the real official MCP client. No push
-yet, so no remote run. Systemd and native/GPU execution remain opt-in local
-checks. Add native Nix CI once the actual consumer lock/build gates are
-available; a CPU pass cannot establish A0 or B1.
+CPU workflow (`.github/workflows/ci.yaml`) from `simit.toml`. The installed
+0.19.0 binary rejects `[ci].check_command`; building an archived clean revision
+left the Simit checkout unchanged, and initial `--check --diff` verification
+ran locally. The `CI` workflow uses commit-pinned actions, a hash-locked uv
+0.12.5 bootstrap, `rust-toolchain.toml`, locked Cargo/uv dependencies and
+explicit Python 3.13.15 on public hosted `ubuntu-24.04` runners with read-only
+repository access to run lints, CPU contract/path/admission/export tests and
+the real official MCP client (now running remotely on GitHub Actions).
+Formatting (`.#checks.x86_64-linux.formatting`) runs in a separate Nix workflow
+(`.github/workflows/nix-builds.yaml`). Systemd and native/GPU execution remain
+opt-in local checks; neither hosted workflow establishes native qualification,
+A0, or B1.
 
 `python3 scripts/check_cpu.py` is the shared 20-minute CPU gate. Event-scoped
 concurrency groups do not coalesce push/PR runs, and the generator exposes no

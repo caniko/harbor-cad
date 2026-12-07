@@ -133,10 +133,11 @@ CLI/MCP worker qualification passed in `c8-23`.
 
 `results transfer-atmosphere REQUEST.json` and the results-profile MCP tool
 `results_transfer_atmosphere` prepare the same source-bound one-way descriptor.
-`examples/atmosphere-transfer.json` references a qualified source job ID; the
-worker requires its succeeded native atmospheric exit, immutable execution
-binding, reported numerical verification and unchanged registered originals,
-rejecting manufactured or unexecuted sources.
+In `examples/atmosphere-transfer.json`, replace the placeholder `source_job`
+with the ID of a succeeded, execution-bound native atmospheric job; the worker
+requires its succeeded native atmospheric exit, immutable execution binding,
+reported numerical verification and unchanged registered originals, rejecting
+manufactured or unexecuted sources.
 
 The receiver's directional source binds the original prescribed **TOA** spectrum
 and solar direction.
