@@ -1,24 +1,24 @@
 # Explicit molecular UV atmospheric reference
 
-This slice prepares a synthetic sea-level atmospheric UV reference through the
-same Rust CLI/MCP validation contract and packages the public CPU DISORT solver.
-Native execution, convergence and physical validation are separate evidence
-states. Exact packaged native qualification is pending.
+The shared Rust CLI/MCP contract validates a synthetic sea-level atmospheric UV
+reference. The package includes the public CPU DISORT solver. Native execution,
+convergence and physical validation require separate evidence. Exact-package
+native atmosphere and CLI/MCP worker qualification passed in `c8-23`, and the
+registered-source v15 Mitsuba transport chain passed in `c8-26`; GPU transport
+and physical validation remain unqualified.
 
 ## Immutable upstream contract
 
 The official [libRadtran 2.0.6 distribution](https://www.libradtran.org/download/libRadtran-2.0.6.tar.gz)
 has 154,147,176 bytes and SHA-256
 `64930cc40b6e4a37aa220520974d330fc1563796f466a649b2238131f2d69840`.
-It is GPL-2.0-or-later; the public `uvspec` target and CPU C DISORT implementation
-are built with the locked Nixpkgs C/Fortran/NetCDF toolchain. The isolated adapter
-uses Python 3.13 without a solver Python extension. Source/data identities and
-the inspected lines are recorded in
-[the source evidence](evidence/atmosphere-source-20261007.json).
+The distribution is GPL-2.0-or-later. The locked Nixpkgs C/Fortran/NetCDF
+toolchain builds public `uvspec` and CPU C DISORT. The isolated adapter uses
+Python 3.13 without a solver Python extension. Source/data identities and
+inspected lines are in [the source evidence](evidence/atmosphere-source-20261007.json).
 
-The distribution's `README` still labels itself 0.99-alpha. Preparation uses the
-content-pinned 2.0.6 archive, actual parser, current option documentation and
-build files rather than that stale introduction.
+The distribution's `README` still says 0.99-alpha. Preparation follows the
+content-pinned 2.0.6 archive, actual parser, current option docs and build files.
 
 - `src_py/spectral_options.py:206–291`: a caller-provided two-column extraterrestrial
   spectrum, explicit `per_nm` and prescribed wavelength grid preserve source
@@ -44,67 +44,68 @@ build files rather than that stale introduction.
 
 ## Inputs and numerical gates
 
-`AtmosphericReferenceSpec` is strict. `clear_sky_molecular_crs` selects the pinned
-AFGL midlatitude summer (`afglms`) or winter (`afglmw`) profile, default molecular
-cross sections, explicit Lambertian ground albedo, no aerosols/clouds, sea level
-and a caller-prescribed top-of-atmosphere spectrum. Solar zenith is 0–80 degrees;
-streams and midpoint angular bins are explicit bounded values 8/16/32/64.
-Preparation returns `executed=false` and no invented analytical atmospheric
-solution. `transparent_reference` explicitly switches off absorption/scattering,
-requires a black boundary and supplies the separate cosine-law direct reference.
+`AtmosphericReferenceSpec` is strict. Mode `clear_sky_molecular_crs` uses pinned
+AFGL midlatitude summer (`afglms`) or winter (`afglmw`), default molecular cross
+sections, explicit Lambertian ground albedo, no aerosols/clouds, sea level and
+a caller-prescribed top-of-atmosphere spectrum. Solar zenith is 0–80 degrees;
+select streams and midpoint angular bins explicitly from 8/16/32/64.
+Preparation returns `executed=false`, not an invented analytical solution.
+`transparent_reference` disables absorption/scattering, requires a black
+boundary and supplies a separate cosine-law direct reference.
 
-The complete angular grid covers the original propagation sphere. Each midpoint
-cell spans `dOmega=2*pi/(mu_bins*phi_bins)`. For each wavelength and hemisphere,
-independent `fsum(L_lambda*abs(umu)*dOmega)` must reproduce original native diffuse
-flux within the explicit gate, at most 0.02. Direct irradiation must not exceed
-its prescribed input; zero-source rows remain zero. Original upward diffuse flux
+The angular grid spans the original propagation sphere with midpoint cells of
+`dOmega=2*pi/(mu_bins*phi_bins)`. For each wavelength and hemisphere, independent
+`fsum(L_lambda*abs(umu)*dOmega)` must reproduce original native diffuse flux
+within the explicit gate (at most 0.02). Direct irradiation must not exceed its
+prescribed input; zero-source rows stay zero. Original upward diffuse flux
 must equal `albedo*(edir+edn)`. Transparent direct flux must match the analytic
-cosine reference and original diffuse flux/radiance must be zero.
-Net surface power `edir+edn-eup` must not exceed prescribed TOA horizontal
-irradiance. This separately rejects internally consistent diffuse fields that
-create energy, while permitting the downward enhancement from multiple reflection.
+cosine reference, with zero original diffuse flux/radiance. Net surface power
+`edir+edn-eup` must not exceed prescribed TOA horizontal irradiance. This separate
+gate rejects energy creation even in internally consistent diffuse fields, but
+allows downward enhancement from multiple reflection.
 
-Angular integration consistency is numerical verification. It does not establish
-stream, angular-shape or wavelength convergence. Complete original radiances
-remain anisotropic observations; conversion to an isotropic sky is unsupported.
+Angular integration verifies numerical consistency, not stream, angular-shape
+or wavelength convergence. Complete original radiances remain anisotropic;
+conversion to an isotropic sky is unsupported.
 
 ## Operation isolation and qualification
 
 `nix/atmosphere.nix` provides `atmosphere-native-cpu`, `atmosphere-reference-cpu`,
-`runtime-atmosphere-reference-cpu` and `runtime-atmosphere-worker`. A native transparent package smoke test
-is distinct from the complete atmospheric campaign. The adapter requires its
-own `harbor-cad-atmosphere-cpu-v1` Bubblewrap closure, read-only descriptor and
-eight measured CPU isolation checks, including changed network namespace and
-absent GPU/home/session/worker access. It generates a closed whitelisted input
-deck, retains original native text/logs and fails on unresolved or altered fields.
-The selected AFGL profile must match its original official SHA-256 before launch;
-the receipt also retains the exact packaged native executable path/hash. Full
-angular arrays stay in the authoritative native text artifact, with bounded
-flux summaries and original field shape/order/unit metadata in the receipt.
+`runtime-atmosphere-reference-cpu` and `runtime-atmosphere-worker`. The native
+transparent package smoke test is separate from the full atmospheric campaign. The
+adapter requires its own `harbor-cad-atmosphere-cpu-v1` Bubblewrap closure,
+read-only descriptor and eight measured CPU isolation checks, including a changed
+network namespace and no GPU/home/session/worker access. It generates a closed
+whitelisted deck, retains original native text/logs and rejects unresolved or
+altered fields. The AFGL profile must match its official original SHA-256 before
+launch. The receipt records the exact packaged native executable path/hash,
+bounded flux summaries and original field shape/order/unit metadata; full angular
+arrays stay in the authoritative native text artifact.
 
-The CLI command `case validate-atmospheric-reference FILE` and simulation MCP
-tool `atmospheric_reference_validate` validate without executing or creating a
-job. `case plan-atmospheric-reference FILE` and `atmospheric_reference_plan`
-return the same independent version-14 `atmosphere → bundle` approval. Native
-submission requires the shared same-user authority and tracked systemd service.
-The complete angular sphere and bounded decimal/native parser copies are reserved
-before admission. Older approvals reject injected atmospheric fields, including
-null; atmosphere-only sandbox policy cannot reuse spectral or generic CPU policy.
+CLI `case validate-atmospheric-reference FILE` and simulation MCP
+`atmospheric_reference_validate` validate without execution or job creation.
+`case plan-atmospheric-reference FILE` and `atmospheric_reference_plan` return
+the same independent version-14 `atmosphere → bundle` approval. Native
+submission requires shared same-user authority and a tracked systemd service.
+Admission follows reservation of the complete angular sphere and bounded
+decimal/native parser copies. Older approvals reject injected atmospheric
+fields, including null. Atmosphere-only sandbox policy cannot reuse spectral
+or generic CPU policy.
 
 `src/atmosphere_fields.rs` independently verifies original text row coverage,
 units/shape, cosine-law/direct/ground/source energy, both hemisphere integrals,
 explicit gates, source/profile identities and complete isolation evidence before
-ingestion. Originals have registered units and wavelength/solid-angle association,
-with no invented physical time. Historical numerical verification rechecks the
-registered original bytes; manufactured numerical fixtures do not establish
-runtime execution. The worker additionally rechecks the actual immutable native
-executable hash at execution. Runtime, convergence and physical validation retain
-separate states.
+ingestion. Originals have registered units and wavelength/solid-angle associations,
+without invented physical time. Historical numerical verification rechecks
+registered original bytes; manufactured fixtures do not establish runtime
+execution. At execution, the worker rechecks the actual immutable native
+executable hash. Runtime, convergence and physical validation stay separate.
 
-Exact packaged atmospheric worker execution and direct/diffuse angular
-handoff into Mitsuba remain separate acceptance work. Site-specific weather,
-solar history, aerosol/cloud profiles, measured optics, physical ageing/damage
-and GPU transport remain unqualified.
+In `c8-23`, exact-package native atmosphere and CLI/MCP worker qualification
+passed; in `c8-26`, the registered-source v15 Mitsuba transport chain also
+passed. Site-specific weather, solar history, aerosol/cloud profiles, measured
+optics, physical ageing/damage, GPU transport and physical validation remain
+unqualified.
 
 `scripts/verify_atmosphere_cpu.py` requires exact packaged planner/runtime paths.
 It independently reconstructs original hemisphere flux, checks three transparent
@@ -112,59 +113,58 @@ solar geometries and explicit 0.6-albedo conservation, and assesses three separa
 refinements: DISORT streams 16/32/64, angular midpoint grids 16/32/64 and nested
 4/2/1 nm spectral sampling over a prescribed 300–360 nm sub-band. Coarse angular
 shape is compared against corresponding fine native cells with solid-angle
-averaging; no isotropic replacement is used. Relative-L2 errors against the finest
-retain the same at-most-0.02 gate and must decrease, allowing an explicitly
-recorded at-most-1e-7 native-serialization plateau. Eight invalid inputs must reject
-before fields appear. The original native data, commands, exit codes, failed
-attempts, reconstructed receipts, resources and separate refinement assessments
-are retained. The campaign is implemented and remains unexecuted.
+averaging, without isotropic replacement. Relative-L2 errors against the finest
+retain the at-most-0.02 gate and must decrease, except for an explicitly recorded
+native-serialization plateau of at most 1e-7. Eight invalid inputs must fail
+before fields appear. The campaign retains original native data, commands, exit
+codes, failed attempts, reconstructed receipts, resources and separate refinement
+assessments; exact-package native qualification passed in `c8-23`.
 
 `scripts/verify_atmosphere_worker.py` requires a complete matching exact-package
-standalone report and unchanged originals, including all three independent
-refinements. It runs CLI and real MCP approval/submission, full angular original
+standalone report and unchanged originals, including all three independent refinements.
+It tests CLI and real MCP approval/submission, full angular original
 reconstruction/parity, registered mutation refusal, offline checksum export,
 tracked resource limits, worker restart, native-tree forced death and cancellation,
-and reservation/runtime-root release. Four plan/envelope/approval rejections are
-checked. The shared lifecycle API/signature regression covers this entrypoint.
-This worker campaign remains unexecuted until exact realization and the guarded
-Atlas execution lease are available.
+reservation/runtime-root release and four plan/envelope/approval refusals.
+The shared lifecycle API/signature regression covers this entrypoint; exact-package
+CLI/MCP worker qualification passed in `c8-23`.
 
 ## Original anisotropic source handoff
 
 `results transfer-atmosphere REQUEST.json` and the results-profile MCP tool
 `results_transfer_atmosphere` prepare the same source-bound one-way descriptor.
-`examples/atmosphere-transfer.json` needs an actual qualified source job ID. The
-worker requires its succeeded native atmospheric exit, immutable execution
-binding, reported numerical verification and unchanged registered originals.
-Manufactured or unexecuted sources cannot supply a transfer.
+In `examples/atmosphere-transfer.json`, replace the placeholder `source_job`
+with the ID of a succeeded, execution-bound native atmospheric job; the worker
+requires its succeeded native atmospheric exit, immutable execution binding,
+reported numerical verification and unchanged registered originals, rejecting
+manufactured or unexecuted sources.
 
 The receiver's directional source binds the original prescribed **TOA** spectrum
-and solar direction. The proposed ground illumination comes solely from original
-`edir` and `uu`: direct normal irradiance is `edir/cos(sza)`; each diffuse original
-midpoint contributes `uu*dOmega` normal irradiance along
+and solar direction.
+Ground illumination uses only original `edir` and `uu`: direct normal irradiance
+is `edir/cos(sza)`; each diffuse midpoint contributes `uu*dOmega` normal irradiance along
 `(sqrt(1-umu²)*sin(phi), sqrt(1-umu²)*cos(phi), umu)` in East/North/Up coordinates.
-This convention follows the original native sensor-position azimuth semantics.
-Both hemispheres and every original wavelength are retained, without isotropic,
-RGB, clipping, flux-rescaling or angular-interpolation substitutions. Every
-proposed emitter amount is back-reconstructed into original units under the
-explicit transfer gate (at most `1e-10`); native angular integration and future
-transport/sampling accuracy have separate gates.
+This follows native sensor-position azimuth. The transfer keeps both hemispheres
+and every original wavelength without isotropic or RGB substitution, clipping,
+flux rescaling or angular interpolation. Every proposed emitter amount is
+back-reconstructed into original units under the explicit transfer gate (at most `1e-10`).
+Native angular integration and future transport/sampling have separate accuracy gates.
 
-The bounded report includes original field/receipt identities and an unobstructed
+The bounded report records original field/receipt identities and an unobstructed
 planar midpoint-quadrature reference at the explicit receiver normal. Exact
 original-knot integration separately computes incident, absorption-weighted and
 ageing-weighted irradiance, area-dependent power and prescribed-history dose.
-Radiance arrays stay in the authoritative artifact. The report is a transfer
-preparation (`executed=false`, `native_transport=not_executed`), with native
-Mitsuba transport and physical qualification remaining separate work.
+Radiance arrays stay in the authoritative artifact. This only prepares the
+transfer (`executed=false`, `native_transport=not_executed`); native Mitsuba
+transport and physical qualification remain separate.
 
 ## Native original-midpoint transport reference
 
 `adapters/atmospheric_spectral.py` maps every original angular cell into a
 Mitsuba 3.9.1 directional emitter, using the isolated Dr.Jit 1.5.0/Python 3.13
-ABI. Direct and diffuse illumination use separate native scenes. Original
-zero cells remain in the source manifest; only completely zero emitters are
-omitted from sampling. No angular interpolation or isotropic replacement occurs.
+ABI. Direct and diffuse illumination use separate native scenes. The manifest
+retains original zero cells; sampling skips only completely zero emitters.
+Neither angular interpolation nor isotropic replacement is used.
 
 The pinned upstream [`directional.cpp`](https://github.com/mitsuba-renderer/mitsuba3/blob/478e193a183c21723f4a8251afc3ad29a8da4c5e/src/emitters/directional.cpp)
 defines irradiance normal to propagation and returns the opposite, source-facing
@@ -188,10 +188,10 @@ the original-to-emitter conservation limit remains `1e-10`.
 
 `nix/spectral.nix` exports `atmospheric-spectral-reference-cpu` and
 `runtime-atmospheric-spectral-reference-cpu`. The executable requires
-`harbor-cad-atmospheric-spectral-cpu-v1`, its operation-only immutable closure,
-a read-only request and checksum-bound read-only atmospheric originals at
-`/inputs/atmosphere-original.txt`. Nine measured sandbox canaries are required.
-Its receipt does not authorize atmospheric source execution or a worker job.
+the `harbor-cad-atmospheric-spectral-cpu-v1` policy and its operation-only
+immutable closure, a read-only request, checksum-bound read-only originals at
+`/inputs/atmosphere-original.txt`, and nine measured sandbox canaries.
+The receipt authorizes neither atmospheric source execution nor a worker job.
 
 `scripts/verify_atmospheric_spectral_cpu.py --runtime RUNTIME --output NEW`
 implements nine manufactured-source native cases: diffuse opposing normals,
@@ -222,65 +222,66 @@ qualify libRadtran execution, registered sources or immutable worker transport.
 
 ## Registered-source transport worker
 
-The immutable libRadtran source is accompanied by two package-local native
-patches. Explicit `no_scattering` supplies exactly zero single-scattering albedo,
-and an exact black non-emitting Lambertian lower boundary supplies zero outgoing
-quadrature intensity before flux/mean-intensity reduction. Both conditions are
-native model identities, not post-processing tolerances: the readers continue
-to refuse negative originals and nonzero transparent diffuse observations.
-Installed `share/harbor-cad-libradtran` retains both patches and original
-transparent/16–64-stream black-boundary packaging checks. Runtime and refinement
-qualification remain separate from those packaging checks.
+Two package-local native patches accompany immutable libRadtran source.
+Explicit `no_scattering` sets single-scattering albedo to exactly zero. An
+exact black non-emitting Lambertian lower boundary sets outgoing quadrature
+intensity to zero before flux/mean-intensity reduction. These are native model
+identities, not post-processing tolerances: readers still reject negative
+originals and nonzero transparent diffuse observations. Installed
+`share/harbor-cad-libradtran` retains both patches and original
+transparent/16–64-stream black-boundary packaging checks, which do not qualify
+runtime or refinement.
 
 `results plan-atmospheric-transport REQUEST.json` and results-profile MCP
 `atmospheric_transport_plan` resolve the same request against a succeeded,
-originally authorized atmospheric job. They return a strict independent
-version-15 `atmospheric-transport → bundle` approval. The source science,
-execution, binding and authorization digests, original atmospheric receipt and
-original field checksum/size are immutable inputs. The receiver retains the
-original TOA prescription and native knots; caller-provided ground radiance and
-older-envelope injection (including null) reject.
+originally authorized atmospheric job, returning strict independent version-15
+`atmospheric-transport → bundle` approval. Immutable inputs: source science,
+execution, binding and authorization digests; original atmospheric receipt;
+original field checksum/size. The receiver keeps the original TOA prescription
+and native knots.
+Planning rejects caller-provided ground radiance and older-envelope injection
+(including null).
 
-Submit the returned plan with `job submit` or MCP `job_submit`, its exact
-`approved_digest` and an idempotency key. The operation-only worker descriptor is
-`runtime-atmospheric-spectral-worker`; the standalone reference descriptor remains
-`runtime-atmospheric-spectral-reference-cpu`. Authoritative same-user systemd
-admission reserves native packets, parsing/reduction copies and the complete
-emitter manifest. Source staging is independently reserved before acknowledgment.
-Distinct checksummed source field/receipt inodes and original source execution
-provenance are retained atomically under the submission transaction. Failed
-submission recovery preserves the sole retained copy when its original source
-cannot be verified.
+Submit the plan via `job submit` or MCP `job_submit` with its exact
+`approved_digest` and an idempotency key. Use `runtime-atmospheric-spectral-worker`
+for the operation-only worker and `runtime-atmospheric-spectral-reference-cpu`
+for the standalone reference. Authoritative same-user systemd admission
+reserves native packets, parsing/reduction copies and the full emitter manifest.
+Admission separately reserves capacity for source staging before acknowledgment.
+Submission atomically retains distinct checksummed source field/receipt inodes and original source
+execution provenance. Failed submission recovery keeps the sole retained copy
+if it cannot verify the original source.
 
-The worker mounts only the spectral operation closure, read-only request and
-checksum-bound retained atmospheric original. Native execution uses `reference`.
-After the complete native process exits, Rust independently reconstructs every
-original direct/diffuse packet at each approved seed, including empty components,
+The worker mounts only the spectral operation closure, read-only request
+and checksum-bound retained atmospheric original. Native execution uses
+`reference`. After complete native process exit, Rust independently reconstructs
+each original direct/diffuse packet at each approved seed: empty components,
 source-derived PMFs, receiver-local rectangular bounds, shared four-lane draw
 identities and repeated multiknot padding. It separately reconstructs emitter
-mapping, optical channels, area-dependent power and prescribed-history dose,
-requires all nine sandbox canaries and preserves the original `1e-10` transfer
-and at-most-`0.02` transport gates. Scientific CSV artifacts have explicit units
-and packet association; seeds remain distinct from physical time. Historical
-qualification rechecks registered original bytes and the original source
-authorization without upgrading convergence or physical validation.
+mapping, optical channels, area-dependent power and prescribed-history dose.
+It requires all nine sandbox canaries and retains the `1e-10` transfer and
+at-most-`0.02` transport gates. Scientific CSV artifacts specify units and packet
+association; seeds are not physical time. Historical qualification rechecks
+registered original bytes and original source authorization without upgrading convergence
+or physical validation.
 
-The source-bound implementation has CPU contract, schema/CLI/MCP refusal,
-independent receipt-mutation and immutable-source/orphan-storage regressions.
-The independent Rust packet replay at source `b56592918d19a2769912a9a33439cdf7b606a51d`
-passed all 54 native component files from the nine-case manufactured campaign;
-report SHA-256 is
+Source-bound regressions cover the CPU contract, schema/CLI/MCP refusals,
+independent receipt mutation and immutable-source/orphan-storage. Independent
+Rust packet replay at `b56592918d19a2769912a9a33439cdf7b606a51d` passed all 54
+native component files from the nine-case manufactured campaign. Report SHA-256:
 `6eebeeba008c5154204e9941f80455f96e23e1cdea94c08ba01dd6ba3d4aeb15`.
-This replay supplies numerical diagnostic evidence. Exact production packaging,
-registered libRadtran-source worker execution and lifecycle qualification remain
-pending.
+The replay is numerical diagnostic evidence. In `c8-26`, the exact-package
+registered-source v15 Mitsuba transport chain passed worker execution and
+lifecycle qualification; GPU transport and physical validation remain
+unqualified.
 
 `scripts/verify_atmospheric_transport_worker.py` requires matching exact-package
-atmospheric and nine-case renderer prerequisites. It independently reconstructs
-all source refinements and renderer packets before creating a worker state, then
-runs a fresh registered v14 atmospheric job. With each operation's own immutable
-runtime descriptor, it exercises CLI/MCP v15 planning/submission, original source
-staging, restart/idempotency, independent packet checks, original/registered-copy
-mutation refusals, resource controls, offline exports, complete-tree forced death
-and cancellation. Development/source-overlay prerequisites reject. This campaign
-remains unexecuted pending verification and exact matching package realization.
+atmospheric and nine-case renderer prerequisites. Development/source-overlay
+prerequisites reject. It independently reconstructs all source refinements and renderer packets
+before creating worker state, then runs a fresh registered v14 atmospheric job.
+Using each operation's immutable runtime descriptor, it exercises CLI/MCP v15
+planning/submission, original source staging, restart/idempotency, independent
+packet checks, original/registered-copy mutation refusals, resource controls,
+offline exports, complete-tree forced death and cancellation. The exact-package
+registered-source v15 campaign passed in `c8-26`; GPU transport and physical
+validation remain unqualified.

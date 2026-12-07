@@ -1,10 +1,10 @@
 # harbor-cad — implementation specification
 
-Target: `https://github.com/caniko/harbor-cad`. Implement the requirements below; this package contains no built software or measured host results. Use `references.md` to verify upstream APIs, security fixes and compatibility, then pin immutable dependencies.
+Target: `https://github.com/caniko/harbor-cad`. Implement the requirements below; this package contains no built software or measured host results. Use [`references.md`](references.md) to verify upstream APIs, security fixes and compatibility, then pin immutable dependencies.
 
 ## 1. Product and architecture
 
-Deliver a local-first **Rust CLI + persistent Rust worker**, **Python MCP**, and **Nix flake** taking FreeCAD designs through environmental simulation, GPU analysis/rendering, hardware video encoding, and portable scientific export. First qualify x86_64 Linux/NixOS. Preserve source CAD and existing repository work.
+Deliver a local-first **Rust CLI + persistent Rust worker**, **Python MCP**, and **Nix flake** taking FreeCAD designs through environmental simulation, GPU analysis/rendering, hardware video encoding and portable scientific export. Qualify x86_64 Linux/NixOS first. Preserve source CAD and existing repository work.
 
 ```text
 CLI / Python MCP → Rust worker → immutable execution DAG → native adapters
@@ -26,27 +26,27 @@ Rust owns contracts, validation, scheduling, resources, lifecycle and artifacts.
 
 Do not add another mandatory physics framework, cloud service, network database or web dashboard. Public source availability and an exact model/backend benchmark—not announcements—determine support. [R04–R10]
 
-The GPU priority follows the researched decision in `gpu-backends.md`. Vulkan
-remains a candidate for workloads with an actual supported implementation; API
-portability alone does not qualify an OpenLB solver or establish performance parity.
+See `gpu-backends.md` for the GPU priority and its rationale. Consider Vulkan
+where workloads have a supported implementation; API portability alone neither
+qualifies an OpenLB solver nor establishes performance parity.
 
 ## 2. Nix and Harbor integration
 
 Reuse `caniko/harbor-rs` toolchain/Crane/Cargo/cache helpers, `caniko/harbor-py` uv/pyproject helpers, and `caniko/fleetix`. Inspect pinned signatures and tests; do not reproduce their infrastructure or modify those repositories without authorization. [R01–R03]
 
-**Fleetix:** consume the merged functionality of PR #3; verify exports and fixtures even after a squash merge. Align Cargo/Nix source identity and contract digest; test drift. Expected interfaces are `lib.gpu.routes`, `lib.gpu.forHost`, and `fleetix::gpu::pci_selector`; verify at the resolved pin. Verify that the selected dependency contains the required contracts.
+**Fleetix:** use the functionality merged in PR #3. Check exports and fixtures even after a squash merge. Align Cargo/Nix source identity and contract digest; test for drift. At the resolved pin, verify the required contracts and expected interfaces: `lib.gpu.routes`, `lib.gpu.forHost`, and `fleetix::gpu::pci_selector`.
 
-**Packages:** expose lightweight `default` CLI, `worker`, `mcp`; separate native packages, `runtime-cpu`, optional `runtime-cuda`, qualified `runtime-hip`, headless `visualization`, and optional `gui`. Provide `doctor`, `qualify`, deterministic non-GPU checks, and opt-in NixOS/Home Manager modules. Tool discovery must neither import native applications nor require their closures.
+**Packages:** expose lightweight `default` CLI, `worker`, `mcp`; separate native packages, `runtime-cpu`, optional `runtime-cuda`, qualified `runtime-hip`, headless `visualization`, and optional `gui`. Provide `doctor`, `qualify`, deterministic non-GPU checks and opt-in NixOS/Home Manager modules. Tool discovery must neither import native applications nor require their closures.
 
-**Isolation:** FreeCAD, ParaView, Mitsuba and MCP use individually compatible interpreters/runtimes. Launch exact packaged executables with controlled environments; no global Python, loader or Qt-path injection. Test imports and execution outside development shells.
+**Isolation:** use individually compatible interpreters/runtimes for FreeCAD, ParaView, Mitsuba and MCP. Launch exact packaged executables in controlled environments without global Python, loader or Qt-path injection. Test imports and execution outside development shells.
 
 **Locks:** commit `flake.lock`, `Cargo.lock`, `uv.lock`; record native source/patch hashes, compilers and Python/CUDA/MPI/BLAS/integer ABIs. Pin ParaView/VTK/Viskores and Mitsuba/Dr.Jit as compatible sets (ParaView: stock Nixpkgs, cache-pinned; see the dependency manifest); retain CalculiX's compatible modified PaStiX stack. Declare GPU architectures; no build-time hardware discovery, undeclared downloads, unqualified fast-math, or hidden `-march=native`.
 
-**Audit-sensitive defaults:** explicitly set effective `allowUnfree = false` plus narrowly approved GPU dependencies. Do not inherit Harbor profiles that obstruct Unix sockets, namespaces, JIT memory or devices. Do not substitute a RADV/Vulkan helper for CUDA/EGL/media routing or a system-service helper for a user service. Verify effective settings at the chosen pins. [R02–R03]
+**Audit-sensitive defaults:** explicitly set effective `allowUnfree = false` with narrow exceptions for approved GPU dependencies. Do not inherit Harbor profiles that obstruct Unix sockets, namespaces, JIT memory or devices. Do not substitute a RADV/Vulkan helper for CUDA/EGL/media routing or a system-service helper for a user service. Verify effective settings at the chosen pins. [R02–R03]
 
-Separate immutable package caches, writable JIT caches and scientific artifacts; retain active runtime closures. Use `ci`, `prototype`, `production`, `research` policies over one implementation. Research results never become validated production outputs automatically. Test upgrades before promotion, including security fixes.
+Separate immutable package caches, writable JIT caches and scientific artifacts; retain active runtime closures. Apply `ci`, `prototype`, `production`, `research` policies to one implementation. Never auto-promote research results to validated production outputs. Test upgrades, including security fixes, before promotion.
 
-The flake does not control host kernel drivers. Verify loaded runtime libraries and exclude driver stubs. No automatic driver installation, permissions changes, service activation, user lingering, trusted-cache changes or uploads. Record licenses, notices and scoped non-libre dependencies; do not describe the CUDA runtime as fully libre. [R11–R12]
+The flake leaves host kernel drivers alone. Verify loaded runtime libraries and exclude driver stubs. No automatic driver installation, permissions changes, service activation, user lingering, trusted-cache changes or uploads. Record licenses, notices and scoped non-libre dependencies; do not call the CUDA runtime fully libre. [R11–R12]
 
 ## 3. Fleetix and GPU execution
 
@@ -58,13 +58,13 @@ Route **operations**, not programs:
 | Render       | ParaView EGL; optional FreeCAD viewport             |
 | Media        | FFmpeg encoding                                     |
 
-Compute policy selects a backend, not a physical GPU or scheduler. Resolve PCI identity and backend UUIDs against actual hardware; ordinals are diagnostic only. A Mesa PCI selector is not a CUDA ID. Reject ambiguous/stale bindings; absent routes stay disabled unless an explicit recorded override applies. Qualify partitions separately. Split filter/render stages when they use different devices unless independent selection is proven. [R01]
+Compute policy selects the backend, not the physical GPU or scheduler. Resolve PCI identity and backend UUIDs against hardware; use ordinals only for diagnostics. A Mesa PCI selector is not a CUDA ID. Reject ambiguous/stale bindings; leave absent routes disabled without an explicit recorded override. Qualify partitions separately. If filter and render use different devices, split them into separate stages unless independent device selection is proven. [R01]
 
-Reserve RAM/VRAM and concurrency by physical device, sharing one budget across roles. Default to exclusive heavy compute, with headroom for external/display workloads. Recheck before launch; queue rather than silently changing mesh, precision or physics. Limit native thread counts to avoid nested oversubscription. Device reservations are admission policy, not universal hard VRAM quotas.
+Reserve RAM/VRAM and concurrency using one shared budget per physical device across all roles. Default to exclusive heavy compute with headroom for external/display workloads. Recheck before launch; queue rather than silently changing mesh, precision or physics. Cap native threads to avoid nested oversubscription. Reservations govern admission, not universal hard VRAM quotas.
 
-Each stage declares `required`, `preferred`, or `cpu_only`. Heavy supported workflows require actual GPU execution. Small CPU references and measured hybrid FEM dispatch are legitimate when selected before plan approval; never silently downgrade a required stage.
+Each stage declares `required`, `preferred`, or `cpu_only`. Supported heavy workflows must run on the GPU. Allow small CPU references and measured hybrid FEM dispatch if selected before plan approval; never silently downgrade a required stage.
 
-Record requested/observed device, runtime, precision, context/backend and execution evidence. Qualify actual kernels, numerical filters, EGL identity, and encode/decode—not just build flags or codec listings. Reject software graphics in required mode. Measure equal-accuracy end-to-end time, transfers, output bytes, peak RAM/VRAM and cold/warm JIT. Qualify multi-GPU separately; promise neither cross-vendor memory pooling nor zero-copy.
+Record requested/observed device, runtime, precision, context/backend and execution evidence. Qualify actual kernels, numerical filters, EGL identity and encode/decode; build flags and codec listings don't suffice. Reject software graphics in required mode. Measure equal-accuracy end-to-end time, transfers, output bytes, peak RAM/VRAM and cold/warm JIT. Qualify multi-GPU separately; promise neither cross-vendor memory pooling nor zero-copy.
 
 ## 4. Contracts, CAD and applicability
 
@@ -79,11 +79,11 @@ Rust owns versioned schemas; generate JSON Schema and test Python parity.
 | `ArtifactManifest`, `ValidationReport` | Hashes, formats, units/times, field association, provenance, evidence and limitations                  |
 | `WorkerRequest`                        | Protocol version, request ID, typed operation, idempotency key                                         |
 
-Adapters implement `capabilities`, `prepare`, `run`, `inspect`; checkpoint/resume only when verified. Keep reusable case parameters runtime-configurable where supported. Capabilities are keyed by **source + formulation + dimensionality + backend + precision + refinement + runtime/hardware**, not generic solver names.
+Adapters implement `capabilities`, `prepare`, `run`, `inspect`; checkpoint/resume only when verified. Make reusable case parameters runtime-configurable where supported. Key capabilities by **source + formulation + dimensionality + backend + precision + refinement + runtime/hardware**, not generic solver names.
 
 Track source availability, build, runtime, numerical verification and physical validation independently. Process exit, convergence and validated engineering conclusions are different statuses.
 
-Normalize explicit units to SI while retaining originals, assembly transforms and spectral units. Unknown material data, humidity, operating histories and acceptance limits stay unknown; synthetic fixtures must be labelled. Separate science, execution and presentation identities. Relevant geometry/material/numerical changes invalidate results; changing a camera does not.
+Normalize explicit units to SI; retain originals, assembly transforms and spectral units. Unknown material data, humidity, operating histories and acceptance limits stay unknown. Label synthetic fixtures. Separate science, execution and presentation identities. Relevant geometry/material/numerical changes invalidate results; camera changes do not.
 
 Preserve originals read-only; edit copies through allowlisted parameters. Validate named regions using geometry and assembly context after every recompute. Reject ambiguous tags; do not trust face numbering or heal intended gaps away.
 
@@ -93,7 +93,7 @@ Fluid:    FreeCAD controlled STL/CSG/VTI → OpenLB lattice geometry
 Spectral: FreeCAD material-tagged triangles → Mitsuba
 ```
 
-Use whole-device flow/thermal models and local gap/wetting submodels. Estimate actual allocated distributions, halos, fields, factorization fill-in and staging—not just fluid-cell counts. Reject resolved-ingress claims for unresolved paths. Never alter density/viscosity ratios or numerical accuracy silently to obtain stability or fit VRAM.
+Use whole-device flow/thermal models and local gap/wetting submodels. Estimate actual allocations for distributions, halos, fields, factorization fill-in and staging, not just fluid-cell counts. Reject resolved-ingress claims for unresolved paths. Never silently change density/viscosity ratios or numerical accuracy for stability or VRAM fit.
 
 ## 5. Engineering recipes and boundaries
 
@@ -107,37 +107,37 @@ Use whole-device flow/thermal models and local gap/wetting submodels. Estimate a
 | Solar / UV                | Angular direct/diffuse inputs, surface irradiance and time-integrated dose                                                                                                                | Material lifetime without calibration                                                           |
 | Enclosure steady thermal  | Conformal Gmsh mesh of registered closed solids; CalculiX steady conduction with declared power, film, optional solar/radiation and a lumped internal-air node; recomputed energy balance | Transients, internal convection, condensation, contact resistance or product thermal acceptance |
 
-Start with one-way transfers. Record source/destination regions, units, orientation, interpolation and conservation losses. **Velocity alone does not supply a convection coefficient:** use documented measurements/correlations or validated thermal-flow data with heat flux and wall/reference temperatures; reject ill-conditioned conversions.
+Start with one-way transfers. Record source/destination regions, units, orientation, interpolation and conservation losses. **Velocity alone cannot give a convection coefficient.** Use documented measurements/correlations or validated thermal-flow data with heat flux and wall/reference temperatures. Reject ill-conditioned conversions.
 
-Every combined cold/wet report requires a moisture-risk entry: supported screening, justified inapplicability, or missing inputs. Dew-point screening is not condensate-mass or moisture-transport simulation.
+In every combined cold/wet report, record moisture risk as supported screening, justified inapplicability, or missing inputs. Dew-point screening simulates neither condensate mass nor moisture transport.
 
 Radiation tests cover planar irradiance, orientation, occlusion, reflection and spectral-unit conversion. Preserve UV optical properties, sensor-area semantics and atmospheric angular information. Integrate dose with justified temporal sampling; distinguish absorbed heating from ageing-weighted exposure. Numeric benchmarks and CPU/GPU agreement do not replace prototype validation. [R05–R07]
 
 ## 6. Worker and security
 
-One Rust worker serves a local Unix socket, durable SQLite state and event history. Submit immutable approved plans with idempotency keys; disconnect must not kill or duplicate jobs. Use tracked transient systemd user services/cgroups on qualified NixOS hosts; persist unit/invocation identities, durable exit records and restart reconciliation. Do not trust saved PIDs or attach every job's lifetime to the worker.
+One Rust worker serves a local Unix socket, durable SQLite state and event history. Submit immutable approved plans with idempotency keys; disconnects must not kill or duplicate jobs. On qualified NixOS hosts, run jobs in tracked transient systemd user services/cgroups and persist unit/invocation identities, durable exit records and restart reconciliation. Do not trust saved PIDs or tie every job's lifetime to the worker.
 
 Cancel only owned complete process trees; use bounded termination/escalation. Checkpoint only through verified adapters. Distinguish worker restart, logout, machine reboot and solver resume; label weaker foreground-mode guarantees. Enforce effective CPU/RAM/process controls and disk budgets; monitor VRAM with conservative admission. Do not kill unrelated applications or alter GPU clocks. [R12]
 
-Open documents only in a **security-patched FreeCAD import sandbox**, before inspection. Check the selected source against upstream security advisories; disabling macros is not a substitute for import isolation. [R04]
+Open documents only in a **security-patched FreeCAD import sandbox**, before inspection. Check the selected source against upstream security advisories; disabling macros cannot replace import isolation. [R04]
 
-Use separate tested profiles for worker, importer, solver, JIT and visualization. Grant minimal mounts, selected devices and scratch/cache paths; deny unnecessary network, home, credentials and session access. Allow required namespace/JIT operations only where needed. Native payloads must not inherit the worker socket or host D-Bus. GPU visibility variables are not isolation. Fail production isolation qualification rather than broadening privileges silently. [R12]
+Use separate, tested profiles for worker, importer, solver, JIT and visualization. Grant only necessary mounts, selected devices, scratch/cache paths and namespace/JIT operations; deny unnecessary network, home, credential and session access. Native payloads must not inherit the worker socket or host D-Bus. GPU visibility variables do not isolate workloads. Fail production isolation qualification rather than silently broadening privileges. [R12]
 
-Use typed allowlisted operations, argument arrays and traversal/symlink-safe paths. Treat imported metadata as data; no arbitrary shell, Python evaluation, macros, dependency installation or host changes through MCP.
+Use typed allowlisted operations, argument arrays and traversal/symlink-safe paths. Treat imported metadata as data. MCP must not allow arbitrary shell, Python evaluation, macros, dependency installation or host changes.
 
 ## 7. Observations, analysis and exports
 
-Specify metrics/probes, full-field snapshots, restart checkpoints and presentation cadence independently. Numerical time steps do not determine output frequency. Use qualified on-device reductions; budget all native/derived copies. Scientific-output congestion must backpressure, checkpoint or fail; only explicitly labelled previews may drop frames.
+Set metrics/probes, full-field snapshots, restart checkpoints and presentation cadence independently of one another and of numerical time steps. Use qualified on-device reductions and budget all native/derived copies. On scientific-output congestion, backpressure, checkpoint or fail. Only explicitly labelled previews may drop frames.
 
-Retain authoritative native scientific data and verified restart state. Use VTK XML/time collections as baseline; qualify VTKHDF per dataset/time/partition and actual reader/writer. Export Parquet/CSV metrics and JSON provenance; Zarr is optional, not another mandatory copy. Round-trip precision, topology, IDs, ghost cells, units, coordinates and node/cell association. Use lossless numeric compression. [R09]
+Retain authoritative native scientific data and verified restart state. Use VTK XML/time collections as baseline; qualify VTKHDF per dataset/time/partition and actual reader/writer. Export Parquet/CSV metrics and JSON provenance; keep Zarr optional. Round-trip precision, topology, IDs, ghost cells, units, coordinates and node/cell association. Use lossless numeric compression. [R09]
 
-Write committed artifacts atomically with checksums; isolate incomplete output. Prefer closed shards initially over unqualified concurrent HDF5 access. Deduplicate immutable data safely; never hardlink mutable run files or silently discard sole source/checkpoint artifacts.
+Commit artifacts atomically with checksums; isolate incomplete output. Prefer closed shards initially rather than unqualified concurrent HDF5 access. Deduplicate immutable data safely. Never hardlink mutable run files or silently discard sole source/checkpoint artifacts.
 
 Qualify Viskores filters numerically and on the compute device; EGL rendering and media encoding require independent evidence. Use bounded frame pipes/staging, fixed comparison scales, units and physical-time labels. Record interpolation, dropped previews, deformation exaggeration, codec/pixel format and frame/timestamp correctness. Scientific arrays remain independent of lossy video. [R08, R10]
 
 Offline bundles include relative paths, selected numerical data, case/material/plan provenance, exact package/source/runtime identities, device receipts, validation and render recipes. Record omitted private geometry; no uploads. Re-render without solving **only for retained fields/times**.
 
-Add Catalyst/Conduit only after the baseline works. Start with bounded observations; verify buffer ownership, synchronization, transfers and downstream device support. Keep it only when end-to-end measurements justify it. [R09]
+If adding Catalyst/Conduit, wait until the baseline works and start with bounded observations. Verify buffer ownership, synchronization, transfers and downstream device support. Keep it only if end-to-end measurements justify it. [R09]
 
 ## 8. CLI and Python MCP
 
@@ -156,7 +156,7 @@ harbor-cad design init|validate|plan|submit|propose|status|export
 harbor-cad-mcp --profile cad|simulation|results|all
 ```
 
-Use one Python MCP distribution and the official SDK; verify and test the API at the selected immutable pin. Profiles call the same Rust worker. Long operations return durable job IDs independently of protocol task-extension support. Default to stdio, stderr logs, bounded structured results and resources; arrays stay in artifacts. Test with a real MCP client. [R13]
+Use one Python MCP distribution and the official SDK; verify and test the API at the immutable pin. All profiles call the same Rust worker. Long operations return durable job IDs even without protocol task extensions. Default to stdio, stderr logs, bounded structured results and resources; keep arrays in artifacts. Test with a real MCP client. [R13]
 
 ## 9. Delivery gates and acceptance
 
@@ -175,7 +175,7 @@ Finish vertical slices, not placeholder adapters. One owner controls schemas/loc
 
 CI covers formatting/lints, builds, schemas, CPU references, applicability rejection, units, source immutability, paths and export round trips. Lifecycle tests cover idempotency, disconnect, worker crash, cancellation, partial writes and disk exhaustion. Hardware qualification independently tests mixed/ambiguous routes, actual execution, JIT/sandbox compatibility and rejected software fallback. Never run untrusted PR code on trusted GPU hosts carrying secrets/private models.
 
-Unavailable hardware is **unqualified**, not passed or a reason to stop unblocked work. Handoffs report changed files, immutable pins, exact commands/outcomes, artifact paths, device evidence, unsupported combinations and missing physical inputs. B1 completes integration, not environmental certification; engineering completion requires each recipe's evidence gates.
+Mark unavailable hardware **unqualified**, not passed; continue unblocked work. Handoffs report changed files, immutable pins, exact commands/outcomes, artifact paths, device evidence, unsupported combinations and missing physical inputs. B1 completes integration, not environmental certification. Close each recipe's evidence gates before claiming engineering completion.
 
 ## 10. Product design loop and realism
 

@@ -3,48 +3,45 @@
 `case validate-cold-restart SPEC.json` and MCP `cold_restart_validate` in
 `simulation`/`all` inspect the same Rust-owned version-1 `ColdRestartSpec`.
 The CLI runs offline; MCP uses the existing bounded worker protocol. Neither
-command opens CAD, creates a job or launches a thermal solver.
+opens CAD, creates jobs or launches a thermal solver.
 
 The specification binds a geometry digest, named thermal region, explicit
 material properties and a declared absolute-temperature domain. Density,
 temperature-dependent conductivity and heat capacity, operating histories and
-the convection coefficient each have a required availability record:
+the convection coefficient each require an availability record:
 
 - `known`: data, nonempty provenance and an explicit synthetic flag;
 - `missing`: a nonempty reason, with no replacement value.
 
-Known property curves use ordered piecewise-linear knots with explicit units.
-They must cover the entire declared domain, and interpolation outside their
-range is rejected. A future native solve must stop if its state leaves this
-domain. Absolute Celsius and Kelvin are distinct from temperature intervals.
-Known zero convection is an explicitly insulated convective boundary; it does
-not eliminate other heat paths. Velocity cannot be supplied as a coefficient.
+Known property curves use ordered piecewise-linear knots with explicit units
+and must cover the full declared domain. Inspection rejects interpolation
+outside the curves' range. A future native solve must stop if its state leaves
+the domain. Absolute Celsius and Kelvin differ from temperature intervals.
+Known zero convection explicitly insulates the convective boundary without
+eliminating other heat paths. Velocity cannot serve as the coefficient.
 
 Ambient and heater histories cover time zero through the exact approved
-duration, with explicit piecewise-linear interpolation. Duplicate or unordered
-times, gaps at the interval endpoints, wrong dimensions and extrapolation fail.
-Prescribed heater energy is the trapezoidal integral of that declared power
-history, in joules. This is an input-energy calculation, not a temperature
-solution or an assertion that all the energy remains in the component.
+duration using explicit piecewise-linear interpolation. Duplicate or unordered
+times, endpoint gaps, wrong dimensions and extrapolation fail. The trapezoidal
+integral of the declared heater power gives prescribed input energy in joules,
+not a temperature solution or a claim that all energy stays in the component.
 
-The report preserves missing fields, labels synthetic properties/histories even
-when the geometry itself was not declared synthetic, and separates input
-validity from execution, numerical verification, convergence and physical
-validation. `inputs_complete` includes the moisture assessment. Every report
-contains one of:
+The report keeps missing fields and labels synthetic properties/histories even
+if the geometry isn't declared synthetic. It separates input validity from
+execution, numerical verification, convergence and physical validation.
+`inputs_complete` includes the moisture assessment. Every report gives one assessment:
 
 - missing moisture inputs;
 - justified inapplicability;
 - supported dew-point screening;
 - explicitly unsupported screening.
 
-The existing Magnus-over-water air model is bounded to 0–50 °C and valid
-relative humidity. Subzero surface inputs report an unsupported ice/frost
-assessment rather than applying a water dew-point result as a freezing model.
-Supported screening reports the surface/dew-point margin and limitations;
-it does not estimate condensate mass or moisture transport.
+The existing Magnus-over-water air model covers only 0–50 °C and valid relative
+humidity. Subzero surfaces return an unsupported ice/frost assessment: the
+water dew point is not a freezing model. Supported screening gives the
+surface/dew-point margin and limitations, not condensate mass or moisture transport.
 
 Native region verification, transient thermal execution, interface/contact
-models and prototype evidence remain independent acceptance work. This
-inspection makes missing physical input and numerical policy explicit before
-that work; it does not infer electronics boot reliability or seal performance.
+models and prototype evidence need separate acceptance. Inspection first
+identifies missing physical input and states numerical policy; it does not
+infer electronics boot reliability or seal performance.

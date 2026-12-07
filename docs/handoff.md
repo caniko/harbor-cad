@@ -1,23 +1,22 @@
 # Harbor-CAD continuation handoff
 
-Snapshot: **2026-10-24**. This is the public handoff: host-security details live
-only in the operator's private incident evidence and are deliberately left out
-of this repository.
+Public snapshot: **2026-10-24**. Host-security details stay only in the
+operator's private incident evidence, outside this repository.
 
 ## Start here
 
-Harbor-CAD is **not complete**. Workstreams W1–W18 are done **at source level
-only**: the product design loop, materials and cost, correlation, CAD variants,
-GPU backends, enclosure thermal, design conditions, power sweep, conservative
-bounds, the proposer, DRM policies and the KFD exclusion gate. No Nix build and
-no native qualification has happened since `96563f4` (2026-10-20).
+Harbor-CAD is **not complete**. W1–W18 are done **at source level only**: product
+design loop, materials and cost, correlation, CAD variants, GPU backends,
+enclosure thermal, design conditions, power sweep, conservative bounds,
+proposer, DRM policies and KFD exclusion gate. No Nix build or native
+qualification since `96563f4` (2026-10-20).
 
-Build and native work is **held behind a host cache-security gate** on the build
-host. The operator runs the containment step and the agent verifies its
-evidence (private). Phase 3 below starts only after that gate's disposition.
+The build host's **cache-security gate blocks builds and native work**. The
+operator runs containment; the agent verifies the private evidence. Start Phase 3
+only after the gate's disposition.
 
-Skip rerunning unchanged source gates just to write documentation. Run nothing
-privileged and push nothing without the operator's authorization.
+Don't rerun unchanged source gates just for docs. Run nothing privileged and
+push nothing without the operator's authorization.
 
 ## Revisions
 
@@ -29,9 +28,8 @@ privileged and push nothing without the operator's authorization.
 | harbor-rs                | `29073b5` provides `lib.mkCachePin` (nix-cache-pin `0.3.0` = `a69647e`), CI green                                                                                                        |
 | Harbor-CAD pins          | nixpkgs `73e728dd…` (URL rev); toolchain `rust-toolchain.toml` 1.94.0                                                                                                                    |
 
-Hosted CI runs Clippy from the pinned 1.94 toolchain. Local gates on a newer
-nightly once missed 9 lints, so land every change through a PR with CI, or
-gate inside the pinned devShell.
+Hosted CI runs Clippy from the pinned 1.94 toolchain. A newer local nightly once
+missed 9 lints: land each change through a PR with CI, or gate in the pinned devShell.
 
 ## Decisions
 
@@ -39,42 +37,41 @@ gate inside the pinned devShell.
   framework-wide MCP coverage and independent A0–F acceptance.
 - **Product:** an outdoor electronics enclosure, piloted at **10–100 units**.
 - **Execution:** Atlas is the only build and GPU host, with in-session agents.
-- **nixpkgs:** pinned through `rust.mkCachePin`, so it only moves to revisions
-  whose required upstream binaries are pre-built on `cache.nixos.org`. Bump it to
-  the newest fully cached revision after the cache-security gate, then
-  re-qualify the native stages.
+- **nixpkgs:** pinned through `rust.mkCachePin`, which permits only revisions
+  whose required upstream binaries are pre-built on `cache.nixos.org`. After the
+  cache-security gate, bump to the newest fully cached revision, then re-qualify
+  the native stages.
 - **PCB power:** swept (1–15 W). The component limit (85 °C industrial grade) and
   board conductivity are cited conservative defaults.
 - **Board requirement:** the pilot PCB **has at least one continuous copper
   plane**, so the in-plane 8.1 W/(m·K) bound applies. State this requirement in
   the exported design report.
-- **iGPU (Phase 4):** in scope. The operator authorizes the host step when it
-  comes up.
+- **iGPU (Phase 4):** in scope; obtain operator authorization at the time of the
+  host step.
 
 Preserve configured Git identities and signing; never use `--no-verify`.
 
 ## What is done (source/CPU only)
 
-All of this is on trunk; the docs are in `docs/`.
+On trunk, with docs in `docs/`:
 
 - **Design loop** (`design-loop.md`):
   - Approval-bound envelopes and chained templates, with idempotent restart.
-  - The proposer is multi-start pattern search with edge-following. Over a
-    40-seed sweep, the worst gap moved 27.7 % → 11.7 %, the median 5.3 % → 0 %,
+  - The proposer uses multi-start pattern search with edge-following. Across 40
+    seeds, the worst gap moved 27.7 % → 11.7 %, the median 5.3 % → 0 %,
     and exact hits 6 → 34/40.
-  - External candidates are accepted over MCP.
+  - MCP accepts external candidates.
 - **Realism data:**
   - 13 materials and 6 pilot processes (`materials-and-cost.md`).
   - ETSI EN 300 019-1-4 classes and a finishes table (`design-conditions.md`).
-  - All values are cited; missing data stays missing.
+  - Every value has a citation; missing data stays missing.
 - **Enclosure thermal** (`enclosure-thermal.md`):
   - General-solid Gmsh meshing; steady conduction with film convection and an
     internal air node.
   - Power sweep by superposition, with a third verification solve within 0.5 K.
   - Conservative bounds: window solar deposited into the cavity, linearized
     exterior radiation, and an orthotropic lower-bound board.
-  - A cavity radiation bound sits behind a strict postcondition and is left off
-    in the pilot.
+  - A strict postcondition guards the cavity radiation bound; the pilot leaves it off.
 - **Correlation and calibration:** `correlation.md`.
 - **GPU** (`gpu-backends.md`, `host-authority.md`):
   - Wetting has a HIP path, implemented but unqualified.
@@ -83,8 +80,8 @@ All of this is on trunk; the docs are in `docs/`.
   - HIP compute with a second KFD GPU requires a kernel-bound exclusion receipt.
 - **MCP:** 71 tools across 28 frameworks.
 
-Reference-solver ablation for the aluminium/white candidate. These are
-**pure-Python reference solver results on a simplified analogue, not CalculiX**:
+Ablation for the aluminium/white candidate: **pure-Python reference solver
+results on a simplified analogue, not CalculiX**.
 
 | Credit               | With window               | Opaque lid |
 | -------------------- | ------------------------- | ---------- |
@@ -100,8 +97,7 @@ promotion.
 
 ## Phase 3: after the cache-security disposition
 
-Use bounded jobs. A failed, cancelled or skipped gate is not a pass. Keep failed
-attempts.
+Bound jobs and keep failed attempts. Failed, cancelled or skipped gates don't pass.
 
 ```text
 1. Cache-pin wiring (harbor-cad PR with CI):
@@ -129,8 +125,7 @@ attempts.
 
 ## Phase 4: iGPU (the operator authorizes the host step)
 
-A Canix opt-in `igpu-amdgpu` boot entry exists (not activated). The default boot
-is unchanged.
+The Canix opt-in `igpu-amdgpu` boot entry exists but isn't active. Default boot is unchanged.
 
 ```text
 1. From a clean, deployable Canix trunk: canix host rebuild boot atlas, then
@@ -149,8 +144,7 @@ A fresh independent agent reconciles A0–F. Refresh this handoff, the ledger an
 ## Limits to preserve
 
 - **Board:** the 8.1 W/(m·K) in-plane bound needs a continuous copper plane.
-  Without one, use the isotropic 0.26 W/(m·K), and the supported-power figures
-  no longer hold.
+  Otherwise use isotropic 0.26 W/(m·K); the supported-power figures no longer hold.
 - **Defaults and classes:**
   - The 85 °C limit and the board conductivities are cited defaults, not product
     data.

@@ -4,18 +4,18 @@
 reference. It uses the FEM bridge's isolated Python 3.13 ABI and structured
 C3D8 box mesh. `runtime-thermal-cpu` declares its immutable executable and
 the bubblewrap launcher. `runtime-thermal-worker` adds a closure-only worker
-manifest. Exact native and worker qualification are tracked separately below.
+manifest. Native and worker qualification apply to exact packages and are
+tracked separately.
 
 ## Model and applicability
 
-The initial temperature is spatially uniform. Material density, specific heat
-and conductivity are explicitly prescribed positive SI constants within an
-approved temperature domain. The two x-normal faces have the same prescribed
-constant convection coefficient; transverse faces are adiabatic. Ambient
-temperature and uniformly distributed heater power are piecewise-linear
-physical-time histories. Their full intervals and explicit provenance are
-mandatory. A zero convection coefficient selects an explicitly adiabatic case.
-No coefficient is inferred from flow velocity.
+Start with a spatially uniform temperature. Prescribe density, specific heat
+and conductivity as positive SI constants within an approved temperature
+domain. Use the same constant convection coefficient on both x-normal faces;
+transverse faces are adiabatic. Supply complete piecewise-linear physical-time
+histories and explicit provenance for ambient temperature and uniformly
+distributed heater power. A zero coefficient selects an adiabatic case; the
+model does not infer a coefficient from flow velocity.
 
 The three-dimensional native model has a one-dimensional independent reference:
 
@@ -34,17 +34,16 @@ independent reference is exactly `T=T_initial+integral(P dt)/(rho*c*V)`.
 Tests check independently tabulated first eigenvalues, boundary identities,
 stable convolution at small time intervals and exact heater-energy integrals.
 
-The conservative maximum-principle temperature bound must lie entirely within
-the supplied constant-property domain before meshing. Native temperatures are
-checked again. Missing moisture inputs remain explicit; supported reference
-requests carry either a missing-input reason or justified inapplicability.
-This recipe provides no condensate-mass, electronic boot, sealing or contact
-conclusion, and does not replace a whole-device coupled model.
+The planner rejects a conservative maximum-principle temperature bound outside
+the declared constant-property material domain before meshing. The adapter
+checks native temperatures again after the solve. Requests must explain missing
+moisture inputs or justify
+why they do not apply. This recipe gives no condensate-mass, electronic boot,
+sealing or contact conclusion and cannot replace a whole-device coupled model.
 
 ## Native API evidence
 
-The exact CalculiX 2.23 manual inspected for the static FEM reference also
-defines this native deck:
+The same CalculiX 2.23 manual used for the static FEM reference defines this deck:
 
 - `*HEAT TRANSFER` without `STEADY STATE` performs transient heat transfer;
   density and specific heat are supplied. `SOLVER=SPOOLES` is explicit.
@@ -66,34 +65,34 @@ is a numerical verification reference, not a new physics execution backend.
 
 ## Evidence and resources
 
-Historical `qualify --job` now rechecks the registered mesh, authoritative DAT
-and retained temperature JSON, receipt byte identities, complete native output
-schedule and exact retained DAT/JSON values for independent and coupled thermal
-stages. An unchanged receipt alone cannot retain a numerical pass after original
-data is changed or removed. This preserves historical recipe inputs and does not
-promote the currently installed runtime.
+Historical `qualify --job` rechecks the registered mesh, authoritative DAT,
+retained temperature JSON, receipt byte identities, full native output schedule
+and exact retained DAT/JSON values for independent and coupled thermal stages.
+An unchanged receipt cannot preserve a numerical pass if original data changes
+or disappears. The recheck preserves historical recipe inputs without promoting
+the installed runtime.
 
 The native bridge retains its Gmsh mesh, native deck, `.dat` node temperatures,
 `.frd` temperature/heat-flux output, closed SI retained-field descriptors,
 physical-time metrics and request/mesh/field hashes. `.frd` heat-flux association
 and serialization are separate from `.dat` point-temperature coverage.
-Prescribed initial conditions are labelled, rather than reported as solved
-snapshots. Energy accounting integrates the actual linear element nodal
+The bridge labels prescribed initial conditions instead of reporting them as
+solved snapshots. Energy accounting integrates actual linear element nodal
 temperatures over mesh volumes and the Robin flux over verified face areas.
-Trapezoidal time integration of outward flux is explicitly identified and
-tested through refinement. Prescribed heater energy is not retained heat.
-Solver increments and energy-output intervals are independent: an explicit
+The bridge identifies trapezoidal time integration of outward flux, which the
+refinement checks test. Prescribed heater energy is not retained heat.
+Solver increments and energy-output intervals are independent. Explicit
 `integration_substeps` (1–64) divides the prescribed `max_step_s` interval for
-native integration, leaving its energy-output times and physical histories
-unchanged. The native receipt records both schedules. This resolves the first
-native attempt's insufficient first-order time integration without changing
-the temperature or energy acceptance gates; that failed run remains retained.
+native integration without changing energy-output times or physical histories.
+The native receipt records both schedules. This fixes the insufficient
+first-order time integration exposed by the first attempt without changing
+temperature or energy acceptance gates; that failed run remains retained.
 The next native attempt reproduced a fixed-width CalculiX input-card rejection:
-`heattransfers.f` uses `(f20.0)` fields, so a full Float64 `.17g` exponent can
-exceed the numeric field width. Time cards now use bounded 14-significant-digit
-scientific text within those 20 columns, with exact input descriptors retained.
-The following attempt passed the temperature gate, but exposed seven-digit
-stock nodal serialization as insufficient for early heater-energy differences.
+in `heattransfers.f`, a full Float64 `.17g` value in exponent notation can
+exceed the 20-character `(f20.0)` field. Time cards use bounded 14-significant-digit scientific text within
+those 20 columns and retain exact input descriptors. The following attempt
+passed the temperature gate but showed that stock seven-digit nodal output
+could not resolve early heater-energy differences.
 The thermal package now carries an owned two-line `printoutnode.f` patch:
 only NT/TS scalar `.dat` formatting changes from `E13.6` to `E23.15`, retaining
 16 significant digits of native `real*8` temperature. Its receipt records the
@@ -114,21 +113,21 @@ gates, but failed the original temporal check against the continuum reference.
 Its fixed-mesh successive temperature differences were `0.001858940129864095`
 and `0.0009295318611748371 K` (ratio `1.9998670379244203`): first-order time
 convergence with partial cancellation of the remaining spatial-error floor.
-The temporal gate now checks those successive fixed-mesh solutions and records
-the observed order independently. Continuum errors, exact physical inputs and
-both unchanged acceptance gates remain recorded and required for every solve.
-Time self-convergence establishes neither absolute accuracy nor convergence to
-the continuum on that fixed mesh; the separate analytical/spatial gates do that.
+The temporal gate checks successive fixed-mesh solutions and separately records
+observed order. Every solve still requires and records continuum errors, exact
+physical inputs and both unchanged acceptance gates. Time self-convergence
+establishes neither absolute accuracy nor continuum convergence on that fixed
+mesh; the separate analytical/spatial gates do that.
 
-The first worker run of this package rejected its exact-closure check before
-solving. An isolated import reproduced CPython creating
+The package's first worker run failed the exact-closure check before solving.
+An isolated import reproduced CPython creating
 `/nix/store/__pycache__/...fem_reference.cpython-313.pyc` in the namespace's
 temporary store root; `python -B` removed the unexpected entry with all 53
 declared closure entries still present. Dynamic native adapters now disable
-bytecode generation before helper imports, retaining the exact closure check.
-Regression tests reproduce immutable top-level helper loading and verify that
-an invalid request still rejects before output without adding sibling caches.
-The failed run and its precise diagnosis remain retained; no mount is broadened.
+bytecode generation before helper imports, preserving the exact closure check.
+Regression tests reproduce immutable top-level helper loading and check that
+invalid requests fail before output without adding sibling caches. The failed
+run and precise diagnosis remain on record; mount scope is unchanged.
 
 `thermal-native-5` passed eight solves, nine pre-output rejections and both
 separate refinement assessments at its exact recorded adapter. Its maximum
@@ -139,13 +138,12 @@ Exact revisions, report/runtime hashes and failed-attempt provenance are in
 [thermal evidence](evidence/thermal-cpu.json). The bytecode-repaired worker
 package is a distinct runtime and requires its own native/lifecycle gate.
 
-`thermal-native-6` passed the complete fresh standalone gate for the
-bytecode-repaired adapter at `c1a58dc`, with the same recorded numerical errors
-and time-convergence order. Its aggregate peak was `226689024 bytes`. Retained
-raw observations also passed the stronger aligned-native-time recheck at
-`76fdcd4`; that post-check is hash-bound separately. The exact package
-combination and interface-source parity of the corresponding CLI/MCP worker
-lifecycle/export gate are recorded independently.
+`thermal-native-6` passed the full fresh standalone gate for the bytecode-repaired
+adapter at `c1a58dc`, with the same recorded numerical errors and time-convergence
+order. Aggregate memory peaked at `226689024 bytes`. Retained raw observations
+passed the stronger aligned-native-time recheck at `76fdcd4`, bound to a separate
+hash. The corresponding CLI/MCP worker lifecycle/export gate records its exact
+package combination and interface-source parity separately.
 
 The second worker attempt passed the CLI adiabatic solve, restart, independent
 field/energy rechecks and portable export, then failed its MCP cold-history
@@ -170,9 +168,9 @@ explicit 2-GiB/no-swap/two-CPU controls. The source-built package remains at
 
 Bounded native time/output counts and explicit mesh refinement are checked
 before execution. The opt-in qualifier runs under the guarded Canix runtime
-lease and a bounded 2-GiB/no-swap/two-CPU service. Worker integration and its
-operation-specific sandbox have separate qualification. Neither standalone
-execution nor process exit establishes physical validation or solver resume.
+lease in a bounded 2-GiB/no-swap/two-CPU service. Worker integration and its
+operation-specific sandbox qualify separately. Neither standalone execution
+nor process exit establishes physical validation or solver resume.
 
 ## Immutable worker planning
 

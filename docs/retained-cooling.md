@@ -1,9 +1,9 @@
 # Retained-distribution cooling: native formulation contract
 
-This continuation implements the retained-water recipe in
+This implements the retained-water recipe in
 [the implementation specification](implementation-spec.md#5-engineering-recipes-and-boundaries)
 after the independently qualified wetting, conservative extrusion and Stefan
-reference slices. Its acceptance is distinct from those prerequisites.
+reference slices. Cooling has its own acceptance gate.
 
 ## Supported synthetic model
 
@@ -19,13 +19,13 @@ background-plus-water thermal mass. These equal properties are synthetic inputs,
 not water/air substitutions or physical qualification.
 
 Require the complete recorded native source and exact retained observation.
-Original water fractions must lie in `[0,1]` without clipping or thresholding.
-Stationary conduction requires exactly zero original velocity. Moving states
-and phase overshoots remain available as retained evidence and refuse this
-native initialization. No wetting result supplies temperature: initial liquid
-water at an explicitly prescribed melting temperature, cold-boundary temperature,
-material domain and provenance are independent approved inputs. Moisture-risk
-inputs remain explicit.
+Original water fractions must lie in `[0,1]` without clipping or thresholding;
+this stationary-conduction initialization requires exactly zero original
+velocity. Initialization rejects moving states and phase overshoots but retains
+their evidence. Wetting supplies no temperature: the approved cooling inputs
+independently specify initially liquid water at an explicit melting temperature,
+cold-boundary temperature, material domain and provenance.
+Supply explicit moisture-risk inputs.
 
 The lower y wall is an explicit cold Dirichlet boundary, the upper wall insulated
 and x periodic. Walls carry no transferred mass. The original active controls,
@@ -44,9 +44,10 @@ latent value. The original solver owns phase/temperature evolution. Retain
 upstream source links from [the Stefan reference](freezing-reference.md).
 
 Invoke the pinned `BouzidiAdeDirichletPostProcessor` and `BouzidiPostProcessor`
-at the lower and upper half links, respectively. These native calls own both
-boundary replacements; the driver records their actual population energy
-changes. Require distinct boundary controls. Full-way ghost reflection stores
+at the lower and upper half links, respectively. Those native calls perform both
+boundary replacements; the driver records the actual population energy change
+from each.
+Require distinct boundary controls. Full-way ghost reflection stores
 undeclared boundary energy on a nonuniform source and fails the independent
 insulated-wall gate. Earlier BGK temporal refinements also overheat original
 controls and remain refused without clipping. Neither diagnostic is promoted.
@@ -81,30 +82,32 @@ reconstruction tests and operation-only Nix packages. Verify each slice with
 `cargo build --locked`, focused `uv run --locked --project python pytest`, and the complete
 `python3 -B scripts/check_cpu.py` gate before its local commit. Package/campaign
 execution uses the existing guarded Canix lease and immutable source capture.
-This document defines acceptance; it records no executed cooling capability.
+Exact-package isolated native qualification passed in `c8-30`, and the exact
+v18 CLI/MCP/VTK lifecycle gate passed in `c8-34`; coarse refinement and physical
+validation remain unqualified.
 
 ## Source-bound initialization preparation
 
 `harbor-cad results prepare-retained-cooling examples/retained-cooling.json` and
 results/all MCP `results_prepare_retained_cooling` share the Rust preparation
-contract. Replace the example source ID with a succeeded registered wetting job
-and select an exact retained time. The request carries explicit original thermal
-quantities and provenance; it accepts no caller-supplied phase, velocity or
-source temperature. The result retains complete source/receipt/execution
-identities and independently checks conserved water mass and the sum of sensible
-and latent initial energy. Its `executed` field is false: preparation supplies
+contract. Replace the example's source ID with a succeeded registered wetting
+job ID and select an exact retained time.
+Supply explicit original thermal quantities and provenance; the request accepts
+no caller-supplied phase, velocity or source temperature. Preparation retains complete source/receipt/execution
+identities and independently checks water mass conservation and the sum of
+initial sensible and latent energy. It returns `executed` as false and supplies
 inputs for a separately approved native cooling solve.
 
 ## Independent native reference packages
 
 `retained-cooling-native-cpu`, `retained-cooling-reference-cpu` and
 `runtime-retained-cooling-reference-cpu` use the same pinned OpenLB and isolated
-Python 3.13. The operation-only sandbox binds the original CSV read-only. Its
-strict envelope binds original byte count/checksum, the explicit native recipe
-and a conservation tolerance no greater than `1e-10`. The adapter preserves the
-unmodified native receipt, every original thermal control and every per-step
-boundary exchange before publishing independent original-field checks. No
-import of native libraries occurs in the MCP interpreter.
+Python 3.13. The operation-only sandbox mounts the original CSV read-only.
+Its strict envelope binds original byte count/checksum, the explicit native
+recipe and a conservation tolerance of at most `1e-10`. Before publishing
+independent original-field checks, the adapter preserves the unmodified native
+receipt, every original thermal control and every per-step boundary exchange.
+The MCP interpreter imports no native libraries.
 
 Parent subdivision factors `1/2/3/4` copy complete original phase into congruent
 controls without smoothing or changing retained mass. Qualify complete retained
@@ -132,9 +135,9 @@ Ordinary `job submit PLAN --approve DIGEST --idempotency-key KEY` executes
 through the same authority/admission/systemd worker. Submission transactionally
 copies distinct, checksummed original inodes before acknowledgment. The native
 sandbox sees only its operation closure and read-only original/request files.
-Complete original subcontrols and per-step boundary energy are reconstructed
-again in Rust before acceptance, and originals remain available after failure.
-Unverifiable unpublished staging artifacts remain preserved during recovery.
+Before acceptance, Rust again reconstructs all original subcontrols and per-step
+boundary energy. Originals remain available after failure. Recovery preserves
+unverifiable unpublished staging artifacts.
 
 `results sample-retained-cooling REQUEST` and MCP
 `results_sample_retained_cooling` return exact original native subcontrols for
@@ -145,8 +148,9 @@ complete history summaries and source/approval provenance. Every exported
 cooling CSV retains its physical time, units and original-control association.
 Queries refuse interpolation, extrapolation, changed registered bytes and
 unsupported regions. Execution/conservation evidence does not establish
-convergence or physical applicability. Exact-worker lifecycle qualification is
-required separately from the completed `c8-30` isolated package campaign.
+convergence or physical applicability. The isolated native gate passed in
+`c8-30`, and the exact v18 CLI/MCP/VTK worker lifecycle gate passed in `c8-34`
+(coarse refinement and physical validation remain unqualified).
 
 The worker also publishes lossless VTK XML `.vts` views of every closed native
 CSV. StructuredGrid points preserve all original Float64 coordinates and fields,

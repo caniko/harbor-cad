@@ -5,29 +5,30 @@ version-16 approval for one registered, originally authorized CAD document.
 Ordinary `job submit` executes the approved variant through the patched,
 closure-only FreeCAD importer sandbox. Preparation opens no CAD document.
 
-The first allowlist accepts a document containing exactly one top-level native
-`Part::Box`, identified by its registered object name, with no expressions,
-linked objects or assembly context. Explicit length/width/height quantities,
-geometry tolerance and provenance are required. The original axis-aligned
-placement is preserved. Native execution checks the original dimensions, world
-bounds and volume against registered source evidence before changing the
-allowlisted dimension properties, recomputes, rechecks all named geometry and
-exports a new FCStd, BREP and controlled STL. Face numbering and healing are
-never used as identity.
+The first allowlist accepts documents with exactly one top-level native
+`Part::Box`, identified by registered object name, and no expressions, linked
+objects or assembly context. Supply explicit length/width/height quantities,
+geometry tolerance and provenance. Native execution preserves the original
+axis-aligned placement.
+It checks original dimensions, world bounds and volume against registered
+source evidence, changes allowlisted dimensions, recomputes, rechecks all
+named geometry and exports a new FCStd, BREP and controlled STL. It never
+uses face numbering or healing as identity.
 
-Original document bytes and the original science/execution/binding/authorization
-identities are bound in the new approval. Distinct-inode verified source copies
-and provenance are retained before submission acknowledgment, under independent
-shared staging admission. Only the copy is opened; the source is mounted
-read-only and native execution verifies its checksum again after saving the new
-document. Interrupted unpublished staging is recovered only while the original
-registered source remains verifiable; otherwise originals remain quarantined.
+The new approval binds original document bytes and the original
+science/execution/binding/authorization identities. Under independent shared
+staging admission, the worker retains verified distinct-inode source copies
+and provenance before acknowledging submission. The native adapter opens only
+the copy; the source is mounted read-only and native execution rechecks its
+checksum after saving the new document.
+The worker removes interrupted, unpublished staged copies only if it can still
+verify the registered source; otherwise it preserves the staged copies.
 
 Rust reconstructs expected volume, world bounds and unchanged placement from
 the original source and explicit dimensions. It checks the native original and
-recomputed region receipts before publication and repeats registered-byte checks
-for historical qualification. Native geometry execution does not constitute a
-physics solve, mesh convergence or physical validation. Assemblies, rotations,
+recomputed region receipts before publication and rechecks registered bytes
+for historical qualification. Native geometry execution establishes neither a
+physics solve, mesh convergence nor physical validation. Assemblies, rotations,
 arbitrary object properties, spreadsheet formulas and multi-solid variants are
 outside this initial allowlist.
 
@@ -39,20 +40,21 @@ staging tests are independent of native package and lifecycle qualification.
 The native allowlist follows the pinned FreeCAD
 [`Part::Box` implementation](https://github.com/FreeCAD/FreeCAD/blob/4fd3bf320d9566a27e60069fc8387448aaa3a094/src/Mod/Part/App/FeaturePartBox.cpp):
 `Length`, `Width` and `Height` are native properties, recomputation builds an
-OpenCASCADE box from their values and the native primitive preserves placement.
-The importer uses the same pinned document/placement APIs as the qualified
-original import. World-space region and BREP semantics are rechecked after the
-edit rather than relying on native property names alone.
+OpenCASCADE box from their values, preserving primitive placement. The importer
+uses the qualified original import's pinned document/placement APIs. It
+rechecks world-space region and BREP semantics after editing instead of relying
+on property names alone.
 
 `scripts/verify_cad_variant_worker.py` is the opt-in exact-package gate. It
 generates pinned native origin/translated boxes, inspects their originals,
 checks CLI/MCP planning parity and runs controlled copies after independent
-approval. Pre-submit substitution is refused; acknowledged original copies
-survive subsequent source mutation and a worker crash under the same service
-invocation. New documents are opened by a second independent patched import to
-check saved geometry/placement, followed by owned cancellation/forced-death
-and reservation/runtime-root release. Development packages are refused before
-creating a campaign output. This gate does not pass until executed successfully.
+approval. The gate verifies that submission rejects pre-submit substitution;
+acknowledged original copies survive subsequent source mutation and a worker
+crash under the same service invocation. A second independent patched import
+reopens each saved document to check its geometry/placement,
+followed by owned cancellation/forced-death and reservation/runtime-root release.
+The gate rejects development packages before creating campaign output and
+requires successful execution to pass.
 
 The shared campaign API regression includes this entrypoint. A real stdio MCP
 client/worker test checks its CAD profile and expected refusal path; source gate
@@ -80,42 +82,39 @@ A request with `schema_version: 2` goes through the same `cad variant` /
 }
 ```
 
-Planning opens no document. The source job must have registered `sheets.json`
-alias evidence, written by the importer whenever a document contains a
-`Spreadsheet::Sheet`. It must list exactly one sheet, with the requested name.
-Only aliases that already exist may be set; at most 32 per request. Values are
-lengths (`m`, `mm`, `nm`, 1e-5 to 10 m) or dimensionless (`1`, 0 to 1e6), and
-must keep the alias's registered dimension. The adapter writes cell text from
-these validated numbers only; caller text never reaches FreeCAD. Requested
-regions must be registered in the source job. An empty `parameters` map
-re-exports the baseline with metrics. Source identity, approval binding,
+Planning opens no document. When a document contains a `Spreadsheet::Sheet`,
+the importer writes `sheets.json` alias evidence. The source job must register
+that evidence; it must list exactly one sheet in total, with the requested name. Set at
+most 32 existing aliases per request, preserving their registered dimensions.
+Values are lengths (`m`, `mm`, `nm`, 1e-5 to 10 m) or dimensionless (`1`, 0 to 1e6).
+The adapter generates cell text from validated numbers only; caller text never
+reaches FreeCAD. Request only source-registered regions. An empty `parameters`
+map re-exports the baseline with metrics. Source identity, approval binding,
 distinct-inode staging, orphan recovery and historical byte rechecks reuse the
 version-1 path.
 
-Expressions are the edit mechanism, so v2 replaces the "no expressions"
-guarantee with "only Spreadsheet cells change". Before editing, the native side
-requires every object to be valid, not touched and error-free, and every
-requested region to match its registered bounds, volume and placement. It then
-snapshots every non-sheet object's type, expression bindings and unbound,
-non-output input properties, plus every sheet cell's contents and alias. It
-sets only the approved alias cells and compares the snapshot before
-recomputing: other objects must be identical and other cells unchanged. After
-`recompute()` it refuses any invalid, touched or errored object, any change to
-non-computed state, and any alias value that did not land exactly. It then
-saves `variant.FCStd` and re-exports the named regions through the inspection
-path (BREP, STL, `regions.json`, `brep-manifest.json`).
+V2 uses expressions, replacing "no expressions" with "only Spreadsheet cells
+change". Before editing, the adapter checks that every object is valid, is not
+marked touched and is error-free, and that requested regions match registered bounds,
+volume and placement. It snapshots each non-sheet object's type, expression
+bindings and unbound, non-output input properties, plus each sheet cell's
+contents and alias. After setting only approved alias cells, it checks the
+snapshot before recomputing: other objects and cells must be unchanged.
+After `recompute()`, it rejects invalid, touched or errored objects, changes to
+non-computed state or inexact alias values. It then saves `variant.FCStd` and
+re-exports named regions through inspection (BREP, STL, `regions.json`,
+`brep-manifest.json`).
 
 `cad-variant-recompute.json` (schema 2) records the cell changes and the
 original (`before`) and recomputed (`after`) bounds, volume and transform per
 region. `after` also carries `surface_area_m2` and `min_wall_m`. The wall
-estimate fires one inward face-normal ray per face, from the centroid of the
-face's largest tessellation triangle, and reports the shortest material chord
-starting at that probe. It is deterministic and bounded to 2048 faces. It can
-miss a thin spot away from those probes, so treat it as a screening value, not
-a guaranteed minimum. Before publication, Rust checks that every requested
-region is present, that volumes are finite and positive and no larger than
-their bounding box, that bounds are ordered and agree with `regions.json`, that
-area satisfies the isoperimetric bound, and that `min_wall_m` is positive and
+estimate deterministically fires one inward face-normal ray per face from the
+centroid of its largest tessellation triangle and reports the shortest material
+chord from those probes. The estimate covers at most 2048 faces and can miss thin
+spots between probes: use it for screening, not as a guaranteed minimum.
+Before publication, Rust checks for every requested region, finite positive
+volumes no larger than their bounding boxes, ordered bounds matching
+`regions.json`, area satisfying the isoperimetric bound, and positive `min_wall_m`
 no larger than the smallest extent.
 
 ### Enclosure seed fixture

@@ -1,11 +1,11 @@
 # Planar contact reference
 
 The independent C reference uses the pinned CalculiX 2.23 CPU/SPOOLES stack and isolated
-Gmsh 4.15.2 mesh ABI. It models two separate synthetic axis-aligned C3D8 blocks,
-an explicit initial gap, displacement-controlled compression and an explicit
-linear pressure/overclosure law. Material and interface inputs remain synthetic
-and source-labelled. Original gaps are retained; automatic contact `ADJUST` and
-geometry healing are excluded.
+Gmsh 4.15.2 mesh ABI. It models two separate synthetic axis-aligned C3D8 blocks
+with an explicit initial gap, displacement-controlled compression and an explicit
+linear pressure/overclosure law. Material and interface inputs are synthetic
+and source-labelled. The model preserves original gaps without automatic contact
+`ADJUST` or geometry healing.
 
 `contact-reference-cpu` and `runtime-contact-reference-cpu` expose the fixed
 native adapter and closure-only CPU descriptor. `adapters/contact_reference.py`
@@ -15,39 +15,40 @@ explicit constant Young's modulus and expansion coefficient; the formulation
 fixes Poisson ratio at zero and constrains transverse motion. Independent native
 DAT verification checks every displacement/stress component, complete nodal
 reaction forces, force balance and original geometric interface opening.
-Original native fields, decks and checksummed mesh/provenance remain retained.
-Static solver step parameters 1/2 have no inferred physical times.
+The adapter retains original native fields, decks and checksummed mesh/provenance.
+Static solver step parameters 1/2 imply no physical times.
 
 `case validate-contact-reference REQUEST.json` validates the same strict Rust
-schema and reports both analytical states with `executed: false`. Explicit SI
-and provenance inputs, unsupported-physics and tolerance rejections match the
-native adapter; validation alone never establishes a native solve.
+schema and reports both analytical states with `executed: false`. Its explicit
+SI/provenance requirements and unsupported-physics and tolerance rejections
+match the native adapter's. Validation alone never establishes a native solve.
 
 Native attempt `contact-native-1` retains its rejected deck and solver log.
 The pinned source's `expansions.f` and `boundarys.f` read numeric fields with
 `f20.0`: unrestricted `.17g` exponent strings can exceed 20 characters and
-truncate before the exponent completes. The repaired contact serializer keeps
-the most significant digits that fit, with maximum relative serialization error
-`5e-13`. Exact original approved SI inputs remain in the receipt and all native
-field/force/gap checks still compare to those inputs with the unchanged gate.
+truncate before the exponent completes. The repaired serializer keeps the most
+significant digits that fit, with maximum relative serialization error `5e-13`.
+The receipt retains the exact original approved SI inputs. All native
+field/force/gap checks compare against those inputs at the unchanged gate.
 
 ## Immutable source evidence
 
-The matching official CalculiX manual is retained in
+Find the matching official CalculiX manual in
 `/data/scratch/tmp/opencode/harbor-cad-fem-research-20261006/ccx.tex`; its archive
 SHA-256 is `0fcaf2de8cec51853c4a68b32f7b5a9f277e48c0fece7b8ed4b45320908679b6`.
-The source hash and native ABIs are recorded in [FEM references](fem-references.md).
+See [FEM references](fem-references.md) for the source hash and native ABIs.
 
 - `*CONTACT PAIR` requires `INTERACTION` and `TYPE`; face-to-face penalty contact
-  is `TYPE=SURFACE TO SURFACE`, with both surfaces defined by element faces.
-  `ADJUST` changes initial coordinates, so it is absent from this reference.
+  uses `TYPE=SURFACE TO SURFACE` and defines both surfaces by element faces.
+  The reference omits `ADJUST` because it changes initial coordinates.
 - `*SURFACE INTERACTION` contains
   `*SURFACE BEHAVIOR,PRESSURE-OVERCLOSURE=LINEAR`. Face-to-face contact needs the
-  explicit positive slope K, in pressure/displacement units. At zero overclosure
-  pressure is zero. This is the specified numerical interface law, not a measured
-  gasket law or an automatic hard-contact inference.
-- Complete surface faces are selected by native coordinates, using the documented
-  C3D8 connectivity solely to translate semantic planes into solver face records.
+  explicit positive slope K in pressure/displacement units and gives zero
+  pressure at zero overclosure. This is a prescribed numerical interface law,
+  not a measured gasket law or an automatic inference of hard contact.
+- The adapter selects complete surface faces by native coordinates. It uses
+  documented C3D8 connectivity only to translate semantic planes into solver
+  face records.
 
 Official source: <https://www.dhondt.de/ccx_2.23.doc.tar.bz2>, `*CONTACT PAIR`,
 `*SURFACE BEHAVIOR`, `*SURFACE INTERACTION` and C3D8 sections.
@@ -60,11 +61,10 @@ compression. For a small-strain planar law,
 
 `p = max(0, compression - initial_gap) / (height_1/E_1 + height_2/E_2 + 1/K)`.
 
-Expected pressure is about 47.619 kPa for zero gap. Original reaction forces,
-displacements and stress must independently establish force balance and the
-contact opening/overclosure before this can become a qualified capability.
-The scratch feasibility diagnostic is explicitly separate from numerical
-qualification and durable CLI/MCP integration. It uses a closure-only CPU
+Expected pressure is about 47.619 kPa at zero gap. Qualification requires
+original reaction forces, displacements and stress to independently establish
+force balance and contact opening/overclosure. The scratch feasibility
+diagnostic does not qualify numerics or durable CLI/MCP integration. It uses a closure-only CPU
 namespace, bounded no-swap systemd service and the ordinary guarded Canix lease.
 
 Diagnostic 1 rejects the padded OCC face bounds before solve at the original
@@ -81,11 +81,11 @@ refinement. Constant synthetic elastic properties and this planar interface law
 do not establish real cold-material behaviour, residual gasket compression,
 sealing, friction, adhesion, whole-device contact or hybrid GPU FEM.
 
-The requested normalized displacement, stress, reaction-force and gap tolerance
-must be positive and at most `0.002`. Axial displacement and thermal strain are
-bounded to `0.001` of block height/strain because the series-compliance reference
-is small strain while native face contact uses `NLGEOM`. These explicit bounds
-precede native qualification. `scripts/verify_contact_cpu.py` runs closed,
+Before native qualification, require a positive normalized displacement, stress,
+reaction-force and gap tolerance of at most `0.002`. Bound axial displacement
+and thermal strain to `0.001` of block height/strain: the series-compliance
+reference assumes small strain, while native face contact uses `NLGEOM`.
+`scripts/verify_contact_cpu.py` runs closed,
 cooled, opened, nonzero-initial-gap and dissimilar-material cases at n2/4/8 and
 eight pre-output rejections. Spatial pressure spread and field checks retain the
 same `0.002` gate. Exact native `contact-native-2` passes against build 37:
@@ -94,8 +94,8 @@ checks. Maximum normalized field/force/gap error is `0.0005404000000002998`;
 maximum pressure spread across n2/4/8 is `1.5085714270493817e-7`.
 See [exact native evidence](evidence/contact-native-cpu.json).
 
-The first exact packaged worker attempt, `contact-worker-1`, solves n8 native
-contact successfully but rejects the fields at the Rust DAT/JSON comparison:
+In the first exact packaged worker attempt, `contact-worker-1`, n8 native contact
+solves but its fields fail the Rust DAT/JSON comparison:
 the native bridge retains solver parameters as Float64 (`1.0`, `2.0`), whereas
 the Rust parser emitted JSON integers. The corrected parser preserves native
 Float64 parameters and validates their numeric values without inventing physical
@@ -109,22 +109,23 @@ Version-10 `case plan-contact-reference` and simulation-profile MCP
 DAG. Approved submission uses the same durable worker, authority-backed shared
 2 GiB RAM reservation, closed exact runtime identities and systemd service tree.
 `runtime-contact-worker` contains only this fixed adapter/operation closure.
-Plans retain the complete two-state outputs, not invented physical times;
-versions 1–9 reject contact injection, including null fields.
+Plans retain complete two-state outputs without assigning physical times.
+Versions 1–9 reject injected contact fields, including null.
 
 Rust independently reconstructs every original DAT node/integration-point value,
 matches the complete retained JSON exactly, verifies both translated native
 blocks, all affine positive C3D8 maps and complete semantic interfaces, and
 recomputes force balance, stress, displacement and opening gates before success.
 Historical job qualification also verifies the registered original bytes.
-CLI/MCP native execution/export/restart/death/cancellation/release qualification
-remains pending at the changed packaged worker identity.
+Exact-package planar CLI/MCP native execution, export, restart, death,
+cancellation and release qualification passed in `c8-1/contact-worker` (this
+does not establish physical validation).
 
 ## One-way thermal coupling contract
 
 `ThermalContactSpec` defines two independent prescribed native thermal histories
-and mechanical-only contact inputs. Final contact temperatures must be derived
-from the complete original C3D8 fields at an exactly retained coupling time.
+and mechanical-only contact inputs. Derive final contact temperatures from
+complete original C3D8 fields at an exactly retained coupling time.
 Both thermal boxes must match the contact dimensions and geometry tolerance,
 start at the stress-free mechanical reference temperature, and remain within the
 small-strain material range. Each projection has an explicit pointwise loss
@@ -150,12 +151,12 @@ a separate exact-package gate; the failed attempt is preserved.
 The subsequent exact packaged `c8-2/thermal-contact-worker` gate passes both
 CLI/MCP native solves and immutable approval, raw-field reconstruction, sandbox,
 worker restart, idempotency, cancellation/forced-death, resource and root-release
-checks. Its source and report identities are recorded in
-[repaired worker evidence](evidence/repaired-workers-20261008.json).
+checks. See [repaired worker evidence](evidence/repaired-workers-20261008.json)
+for source and report identities.
 
-The worker independently checks the complete original thermal DAT/JSON schedules,
-positive affine C3D8 geometry, capacitance weights, loss and conservation before
-launching contact. Its derived contact descriptor and projection report bind the
+Before launching contact, the worker independently checks complete original
+thermal DAT/JSON schedules, positive affine C3D8 geometry, capacitance weights,
+loss and conservation. Its derived contact descriptor and projection report bind
 approved histories, native file hashes and exact physical/native times. All six
 native surfaces retain explicit missing/inapplicable/dew-point assessments;
 subzero surfaces retain the unsupported frost-screening status. Static contact
@@ -166,7 +167,8 @@ changed source or report bytes.
 
 CPU tests include nonuniform fields with independently calculated capacitance
 weights, source replacement, schema/profile rejection and real MCP planning.
-Exact native coupling qualification remains pending. Independent thermal
-histories and uniform projected contact temperatures define a one-way
-approximation; contact pressure does not supply thermal interface conductance
-or feedback.
+Exact-package one-way coupling passed in `c8-2/thermal-contact-worker`; neither
+`c8-1/contact-worker` nor `c8-2/thermal-contact-worker` establishes physical
+validation. Independent thermal histories and uniform projected contact
+temperatures define a one-way approximation; contact pressure does not supply
+thermal interface conductance or feedback.

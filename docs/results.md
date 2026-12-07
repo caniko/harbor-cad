@@ -6,24 +6,23 @@
 `thermal_stage: 0` (the approved lower history) or `thermal_stage: 1` (upper)
 for a succeeded version-11 thermal/contact job. Each source keeps its own
 `thermal-lower` / `thermal-upper` native DAT, full mesh and retained temperature
-history. The worker verifies that selected stage's original execution and
-numerical evidence before reading its fields; it checks every original native
-time/node, not only the requested sample.
+history. Before reading fields, the worker verifies the selected stage's
+original execution and numerical evidence; it checks every original native
+time/node, not just the requested sample.
 
-The selector is required for a coupled source. Standalone thermal jobs omit it
-and retain their previous request/report serialization. A supplied index on a
-standalone source, absent index on a coupled source, foreign stage/path and
-unretained time refuse. Coupled responses carry the selected index and exact
-original artifact hashes. `compare-thermal` may compare explicitly selected
-histories only under the existing same-mesh/association gate, without numerical
-or physical acceptance inference.
+Coupled sources require the selector; standalone thermal jobs omit it and
+keep their request/report serialization. The worker rejects a standalone
+index, missing coupled index, foreign stage/path or unretained time. Coupled
+responses carry the selected index and exact original artifact hashes.
+Coupled histories require explicit stage selection, and `compare-thermal`
+comparisons require the same-mesh/association gate, without inferring numerical
+or physical acceptance.
 
-Moisture screening derives the full geometrically identified source surface
-minimum from that history, then applies the explicit air input, justified
-inapplicability or missing-input record. Local thermal-block coordinates remain
-local coordinates; projection into contact mechanics is not re-applied to a
-surface query. These are read-only original-field assessments, with physical
-validation remaining unqualified.
+Moisture screening finds the minimum across the full geometrically identified
+source surface in that history, then applies the explicit air input, justified
+inapplicability or missing-input record. Surface queries use local thermal-block
+coordinates without reapplying contact projection. These read-only assessments
+use original fields and do not qualify physical validation.
 
 `scripts/verify_coupled_thermal_results.py` exercises both independently
 qualified native coupling jobs, both histories, all retained times, all six
@@ -41,16 +40,16 @@ or `heat_flux`/`stress` at
 Requests contain 1–64 distinct locations and reject arbitrary artifact paths,
 unmapped times, coordinate interpolation and unsupported fields/associations.
 
-Sampling binds registered JSON, authoritative CalculiX DAT and mesh bytes, recorded science and
-execution identities and passing scoped native numerical evidence. Results
-retain units, component counts, explicit native IDs, coordinate unit, source
-artifact identity and an absent physical time for static data. Arrays remain in
-registered artifacts; the response includes only the selected bounded values.
-Each registered mesh, JSON field or DAT object is bounded to 32 MiB for these
-read-only result operations; larger native objects require a separately budgeted
-sampling capability.
-The requested complete JSON field is independently matched to its final native
-DAT section and exact node/integration-point set before any value is returned.
+Sampling binds registered JSON, authoritative CalculiX DAT and mesh bytes,
+recorded science and execution identities, and passing scoped native numerical
+evidence. Results retain units, component counts, explicit native IDs, coordinate unit
+and source artifact identity, with no physical time for static data. The
+response returns only selected bounded values; arrays stay in registered
+artifacts.
+These read-only operations cap each registered mesh, JSON field or DAT object
+at 32 MiB; larger native objects need a separately budgeted sampling capability.
+Before returning values, the worker independently matches the full requested
+JSON field to its final native DAT section and exact node/integration-point set.
 The pinned `serde_json` parser uses `float_roundtrip`: the default best-effort
 float parser changed a retained near-zero stress (`-5.293956e-23`) by one bit.
 Native comparisons retain exact Float64 equality rather than adding a tolerance.
@@ -66,13 +65,13 @@ bytes and database counts; same-job comparisons produced exact zero signed
 differences. Broader fields, interpolation and mesh-mismatched comparison remain
 separate capabilities.
 
-`results compare REQUEST.json`/MCP `results_compare` accept version 1 with
-`left` and `right` sampling requests. They require the same field, locations,
-units, components and exact mesh bytes. They report `right-left` differences
-and the maximum absolute difference. Comparisons have no implicit registration,
-resampling, relative-error denominator, numerical acceptance or physical
-validation claim. Different geometry or native node/integration associations
-reject; material/science/runtime identities stay explicit on both sides.
+`results compare REQUEST.json`/MCP `results_compare` take version 1 with `left`
+and `right` sampling requests. They require matching fields, locations, units,
+components and exact mesh bytes. Results give `right-left` differences and the
+maximum absolute difference without implicit registration, resampling, a
+relative-error denominator, or claims of numerical acceptance or physical
+validation. Comparisons reject different geometry or native node/integration
+associations and retain both material/science/runtime identities explicitly.
 
 ## Retained thermal time samples
 
@@ -89,15 +88,15 @@ reject; material/science/runtime identities stay explicit on both sides.
 }
 ```
 
-Only succeeded registered v6 thermal reference jobs with passing native numerical
-evidence are supported. The time must match an approved retained output exactly;
-requests for unretained time, spatial/temporal interpolation, integration-point
-temperature or other fields reject. The response retains K, m, science/execution
-bindings and all three registered artifact hashes. Every native snapshot and
-node is checked against its approved native output schedule, and every retained
-JSON observation is matched to DAT before returning the selected 1–64 distinct
-nodes. Float64 temperatures match DAT exactly. DAT's denser energy-balance
-schedule does not authorize extra field-observation requests.
+Sampling requires a succeeded registered v6 thermal reference job with passing
+native numerical evidence. Request an exact approved retained time; sampling
+rejects unretained times, spatial/temporal interpolation, integration-point
+temperature and other fields. Responses retain K, m, science/execution bindings
+and all three registered artifact hashes. Before returning the selected 1–64
+distinct nodes, the worker checks every native snapshot and node against the
+approved native output schedule and matches every retained JSON observation to
+DAT. Float64 temperatures must match DAT exactly. DAT's denser energy-balance
+schedule does not authorize extra field observations.
 
 CalculiX serializes DAT times with seven significant digits. The existing thermal
 verification permits only `1e-7 * duration_s` seconds of serialization
@@ -121,10 +120,10 @@ Exact package/report hashes are in [result evidence](evidence/thermal-results-cp
 the minimum temperature across a complete registered planar-box surface at an
 exact retained thermal observation. Requests contain `schema_version: 1`,
 `job_id`, `physical_time_s`, `surface_region` (`xmin`, `xmax`, `ymin`, `ymax`,
-`zmin`, `zmax`) and `moisture_risk`. Named surface IDs are recomputed from native
-SI coordinates and matched to the complete registered semantic node set.
-Surface temperature is derived from verified native data; caller-supplied
-surface temperatures or ordinal face names reject.
+`zmin`, `zmax`) and `moisture_risk`. The worker recomputes named surface IDs
+from native SI coordinates and matches them to the complete registered semantic
+node set. It derives temperature from verified native data and rejects
+caller-supplied surface temperatures and ordinal face names.
 
 `moisture_risk` explicitly selects one of:
 
@@ -132,13 +131,13 @@ surface temperatures or ordinal face names reject.
 - `{"assessment":"inapplicable","justification":"declared dry reference"}`;
 - `{"assessment":"dew_point_screening","air_temperature":{"value":20,"unit":"degC"},"relative_humidity":0.5,"provenance":"explicit air input"}`.
 
-The source report identifies the minimum native node and temperature; it retains
-the mesh/field/DAT hashes, approved and observed time, and science/execution
-bindings. Magnus screening uses air 0–50 °C and `0 < RH <= 1`; subzero surfaces
-remain `unsupported_screening` pending a justified ice/frost model. Missing air
-data remains missing; justified inapplicability remains explicit. This is a
-synthetic planar-box screening result, with no condensate mass, moisture
-transport, frost, ingress, sealing or physical-validation inference.
+The source report gives the minimum native node and temperature, mesh/field/DAT
+hashes, approved and observed time, and science/execution bindings. Magnus
+screening uses air 0–50 °C and `0 < RH <= 1`; subzero surfaces remain
+`unsupported_screening` pending a justified ice/frost model. The report keeps
+missing air data and justified inapplicability explicit. Synthetic planar-box
+screening gives no condensate mass, moisture transport, frost, ingress, sealing
+or physical-validation inference.
 
 The packaged moisture gate checks all six complete surfaces for both retained
 native thermal jobs and all three assessment branches. Original source trees,
@@ -149,9 +148,9 @@ jobs, events and artifact registrations remain unchanged.
 `results transfer-temperature REQUEST.json` and results-profile MCP
 `results_transfer_temperature` derive a uniform destination-block temperature
 from a complete registered version-6 thermal field at an exact approved time.
-The source DAT, JSON and native mesh are independently verified before mapping.
-No caller temperatures, material properties, ordinal faces or interpolated times
-are accepted.
+Before mapping, the worker independently verifies the source DAT, JSON and
+native mesh. It rejects caller temperatures, material properties, ordinal
+faces and interpolated times.
 
 ```json
 {
@@ -168,13 +167,14 @@ are accepted.
 }
 ```
 
-The destination is an explicitly translated congruent whole-box uniform model.
-Both origin and dimensions enter its geometry identity; rotation/scaling and
-unresolved translations reject. Complete native C3D8 cells must tile the approved
-box with positive affine Jacobians. Each cell contributes `rho * cp * volume / 8`
-to each native node's lumped thermal capacitance. The projection conserves the
-constant-property capacitance-weighted temperature integral, using the typed
-conservative map. A node-count average is insufficient at boundaries.
+The uniform destination model is a congruent, explicitly translated whole box.
+Its geometry identity includes origin and dimensions. Projection rejects
+rotation/scaling and unresolved translations. Complete native C3D8 cells must
+tile the approved box with positive affine Jacobians. Each cell contributes
+`rho * cp * volume / 8` to the lumped thermal capacitance of each of its native
+nodes.
+The typed conservative map preserves the constant-property capacitance-weighted
+temperature integral; a node-count average is insufficient at boundaries.
 
 The report retains source science/execution/mesh/DAT/field identities and native
 time, source material provenance, temperature range, destination capacitance,
