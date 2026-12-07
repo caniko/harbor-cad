@@ -36,8 +36,9 @@ export/checksum procedure as `artifact export`. The portable bundle retains the
 approved source copy and scientific/provenance records.
 
 The MCP `cad` and `all` profiles expose `cad_plan_inspection`, `cad_submit`,
-`cad_regions`, `job_status` and `job_logs`. `cad_submit` accepts only the exact
-version-1 CAD-inspection/bundle DAG and returns the durable job ID. The results
+`cad_regions`, `job_status` and `job_logs`. `cad_submit` accepts the exact
+`cad_inspect → bundle` DAG for both v1 CAD-inspection plans and v16
+controlled-copy variant plans, returning the durable job ID. The results
 profile also exposes the read-only `cad_regions` view. Physical validation
 remains explicit and unqualified.
 

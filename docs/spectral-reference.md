@@ -80,9 +80,11 @@ pinned stack has no Vulkan/HIP transport route.
 `spectral-environment-cpu` in an isolated Python-3.13 environment. Inspection
 covered exact upstream wheel digests, bundled ELF dependencies and BSD notices.
 Nix resolves external C++/atomic/zlib libraries from the immutable package
-closure and asserts the selected native CPU variant after fixup. Source
-packaging passes syntax/format checks but still requires guarded evaluation,
-realization and closed-sandbox execution to qualify.
+closure and asserts the selected native CPU variant after fixup. The standalone
+closed-sandbox native campaign passed in `c8-1/spectral-native` (separately from
+the directional v13 worker pass in `c8-1/spectral-worker`); builds 45 and 46
+remain historical refusals, and hemispherical/reflected worker integration
+remains out of scope.
 
 ## Current verification
 

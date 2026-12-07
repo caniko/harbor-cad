@@ -127,7 +127,8 @@ gates stay unchanged. Phase relaxation time is an explicit lattice numerical
 parameter. The reference qualifies static angle/mass, not physical phase
 mobility or wetting kinetics.
 
-Exact worker lifecycle and the changed launch runtime require qualification.
+The scoped CPU worker lifecycle gate passed in `wetting-worker-3`; any changed
+launch runtime or HIP route still requires separate qualification.
 The recorded native refinement campaign supports part of A1 feasibility.
 Inlet spray momentum/drop sizes, 3D wetting,
 seal/pore ingress, vapor flux, evaporation, transient Stefan verification and

@@ -82,7 +82,9 @@ reconstruction tests and operation-only Nix packages. Verify each slice with
 `cargo build --locked`, focused `uv run --locked --project python pytest`, and the complete
 `python3 -B scripts/check_cpu.py` gate before its local commit. Package/campaign
 execution uses the existing guarded Canix lease and immutable source capture.
-This document defines acceptance; it records no executed cooling capability.
+Exact-package isolated native qualification passed in `c8-30`, and the exact
+v18 CLI/MCP/VTK lifecycle gate passed in `c8-34`; coarse refinement and physical
+validation remain unqualified.
 
 ## Source-bound initialization preparation
 
@@ -146,8 +148,9 @@ complete history summaries and source/approval provenance. Every exported
 cooling CSV retains its physical time, units and original-control association.
 Queries refuse interpolation, extrapolation, changed registered bytes and
 unsupported regions. Execution/conservation evidence does not establish
-convergence or physical applicability. Exact-worker lifecycle qualification is
-required separately from the completed `c8-30` isolated package campaign.
+convergence or physical applicability. The isolated native gate passed in
+`c8-30`, and the exact v18 CLI/MCP/VTK worker lifecycle gate passed in `c8-34`
+(coarse refinement and physical validation remain unqualified).
 
 The worker also publishes lossless VTK XML `.vts` views of every closed native
 CSV. StructuredGrid points preserve all original Float64 coordinates and fields,
