@@ -1146,7 +1146,9 @@ metadata preserve authoritative angular arrays in files. Guarded build 48,
 including the new atmospheric outputs, refused before evaluation at 9 GiB
 combined headroom. Atlas lease PID `3337737` was still active on recheck.
 Those prerequisites blocked scientific/package qualification in that attempt
-(see the later scoped `c8-23` and `c8-26` passes below).
+(see the later scoped [c8-23](evidence/atmosphere-worker-20261008.json) and
+[c8-26](evidence/atmospheric-transport-worker-20261008.json) passes recorded
+earlier in this ledger).
 
 Version-14 atmospheric worker source implements immutable
 `atmosphere → bundle` approvals, authority-before-runtime admission, separate
@@ -1158,7 +1160,9 @@ suite, strict Clippy, locked build, 131 Python tests with real CLI/MCP planning
 parity and authority refusal, pinned Simit drift and touched Nix syntax. At this
 checkpoint, exact packaged native atmospheric worker execution and
 atmospheric-to-Mitsuba transport were still pending (see the later scoped
-`c8-23` and `c8-26` passes below); manufactured numerical fixtures cannot
+[c8-23](evidence/atmosphere-worker-20261008.json) and
+[c8-26](evidence/atmospheric-transport-worker-20261008.json) passes recorded
+earlier in this ledger); manufactured numerical fixtures cannot
 promote runtime status.
 
 The exact atmospheric worker qualification campaign is set up to verify matching
@@ -1169,7 +1173,9 @@ refinement-error/changed-original regressions pass; development runners refuse
 before output creation. Guarded build 49 binds `2cace05` and refused before Nix
 evaluation: 8 GiB combined headroom against the 24 GiB start minimum. Neither
 standalone nor worker atmospheric campaign ran in those attempts (see the later
-scoped `c8-23` and `c8-26` passes below).
+scoped [c8-23](evidence/atmosphere-worker-20261008.json) and
+[c8-26](evidence/atmospheric-transport-worker-20261008.json) passes recorded
+earlier in this ledger).
 
 Atlas released its lease before snow attempt 3 and retained-phase attempt 2.
 Both launched under normal lease/resource controls and exposed prerequisite
@@ -1277,6 +1283,6 @@ The complete CPU gate and pinned generator/Nix checks pass at the spectral/therm
 repair source; the additional real-CLI refusal regression passes separately.
 Build 52 includes both new atmospheric-spectral outputs and refused evaluation
 at 11 GiB combined headroom against the normal 24 GiB start requirement. The
-latest read-only check found 15.7 GiB, still below the gate. Exact production
-packages and repaired contact/v11/freezing/snow/spectral/atmospheric worker
-campaigns remain pending; development diagnostics do not promote them.
+latest read-only check found 15.7 GiB, still below the gate. At build 52, exact
+production packages and repaired contact/v11/freezing/snow/spectral/atmospheric
+worker campaigns remained pending; development diagnostics do not promote them.

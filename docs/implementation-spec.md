@@ -58,7 +58,7 @@ Route **operations**, not programs:
 | Render       | ParaView EGL; optional FreeCAD viewport             |
 | Media        | FFmpeg encoding                                     |
 
-Compute policy selects the backend, not the physical GPU or scheduler. Resolve PCI identity and backend UUIDs against hardware; use ordinals only for diagnostics. A Mesa PCI selector is not a CUDA ID. Reject ambiguous/stale bindings; leave absent routes disabled without an explicit recorded override. Qualify partitions separately. Split filter/render stages on different devices unless evidence proves independent selection. [R01]
+Compute policy selects the backend, not the physical GPU or scheduler. Resolve PCI identity and backend UUIDs against hardware; use ordinals only for diagnostics. A Mesa PCI selector is not a CUDA ID. Reject ambiguous/stale bindings; leave absent routes disabled without an explicit recorded override. Qualify partitions separately. If filter and render use different devices, split them into separate stages unless independent device selection is proven. [R01]
 
 Reserve RAM/VRAM and concurrency using one shared budget per physical device across all roles. Default to exclusive heavy compute with headroom for external/display workloads. Recheck before launch; queue rather than silently changing mesh, precision or physics. Cap native threads to avoid nested oversubscription. Reservations govern admission, not universal hard VRAM quotas.
 
