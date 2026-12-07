@@ -171,9 +171,11 @@ reports per-region `max_k`, `min_k` and volume-weighted `mean_k`; global maximum
 node, position and regions; internal air temperature and secant history; and
 energy balance. It balances heat source + absorbed solar + cavity-deposited
 glazing solar (`solar_cavity_w`) against film + radiation, integrating with
-three edge-midpoint points per face. Relative error, air-node residual and, when
-cavity radiation is credited, the radiation-node residual must each be ≤
-`energy_balance_tolerance` (≤ 1e-3). Rust recomputes all statistics and energy terms from the native
+three edge-midpoint points per face. Relative error, the air-node normalized
+residual (`abs(residual_w) / heat_in_w`), and (when cavity radiation is
+credited) the radiation-node normalized residual (`abs(residual_w) / heat_in_w`)
+must each be ≤ `energy_balance_tolerance` (≤ 1e-3) — the gate compares those
+normalized fractions, not raw residuals in watts. Rust recomputes all statistics and energy terms from the native
 field and mesh before publication. `applicability` states steady state, no
 internal convection, effective internal coefficient, perfect interfaces and
 no condensation, moisture or mounting conduction. With `cavity_radiation`,

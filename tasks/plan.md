@@ -89,9 +89,10 @@ incident evidence for details.
    - `verify_cad_variant_worker` and `verify_study_worker`;
    - the render/media gates under the DRM policies, `verify_egl_fields` and
      `verify_vaapi`;
-   - the direct CalculiX check `verify_enclosure_thermal_cpu.py --ccx` (recorded
-     as a historical pass on 2026-11-05; exact-package Gmsh/CalculiX worker
-     qualification remains open).
+   - the direct CalculiX check
+     `python3 scripts/verify_enclosure_thermal_cpu.py --ccx /path/to/ccx --ccx-version 2.23`
+     (recorded as a historical pass on 2026-11-05; exact-package Gmsh/CalculiX
+     worker qualification remains open).
 5. Run the synthetic demo loop. Then run the real enclosure loop: the ETSI 4.1
    hot and cold points, cited finishes and defaults, swept power, routes
    CNC 6061, 5052 sheet and PA12, and at most 32 evaluations. Export the winner

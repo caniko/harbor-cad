@@ -1060,9 +1060,12 @@ conservative subzero applicability. Full CPU verification passes
 all Rust tests, strict Clippy, locked build and 112 Python tests, including real
 CLI/MCP approval/error parity. Treefmt, Nix syntax, Simit drift and whitespace
 checks pass. The [snow reference](snow-reference.md) defines the limited scope
-and dedicated native campaign. Exact native/worker and physical qualification
-remain pending. D also needs separate blocked-opening geometry and broader
-environmental comparisons.
+and dedicated native campaign. At this checkpoint, exact native/worker
+qualification and blocked-opening geometry were still pending (later addressed
+by the scoped [c8-2](evidence/repaired-workers-20261008.json) pass and
+[Prescribed snow/opening geometry](#prescribed-snowopening-geometry) recorded
+earlier in this ledger); blocked-opening **flow**, broader environmental
+comparisons, and physical validation remain unqualified.
 
 Source-bound `results retain-wetting` and matching result-profile MCP retain
 complete original phase/velocity distributions through an explicit translated
@@ -1239,8 +1242,11 @@ Treefmt, Ruff and 153 Python tests; pinned Simit drift and both touched Nix file
 pass. Original commands/logs: `harbor-cad-resume-20261007/source-verification-1`.
 Entrypoint checks also
 cover checksum/duplicate-field/isolation/read-only refusal before native outputs.
-Exact package realization, guarded native API execution and the independent
-version-15 registered-source transport approval remain pending.
+At this checkpoint, exact package realization, guarded native API execution and
+the independent version-15 registered-source transport approval were still
+pending (see the later scoped
+[c8-26](evidence/atmospheric-transport-worker-20261008.json) pass recorded
+earlier in this ledger).
 
 Build 51 and the three later lease refusals (`retained-phase-5`,
 `spectral-native-diagnostic-3`, `cpu-remainder-1`) appear together in

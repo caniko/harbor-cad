@@ -397,10 +397,11 @@ This is CPU lifecycle/admission evidence; GPU VRAM and B1 remain independent.
 
 The [acceptance ledger](acceptance-ledger.md) requirement map and slices
 supersede this 2026-10-05 snapshot with scoped synthetic CPU, native and
-worker evidence for A1, B2 and C–F recipes. As of 2026-10-23, no A0–F gate is
-independently closed. Further build/native qualification awaits the
-cache-security disposition, and the 2026-10-23 design-loop/enclosure slice
-is source/CPU only.
+worker evidence for A1, B2 and C–F recipes. As of 2026-10-23, no A0–F gate was
+independently closed: further build/native qualification was held at the
+2026-10-23 checkpoint pending the cache-security disposition (see the
+[recorded 2026-10-25 disposition](acceptance-ledger.md#product-workstreams-w1w9-sourcecpu-only--2026-10-23)),
+and the 2026-10-23 design-loop/enclosure slice was source/CPU only.
 
 ### Execution binding, retention and importer qualification
 
