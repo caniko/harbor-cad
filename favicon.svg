@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="harbor-cad">
+  <rect width="64" height="64" rx="14" fill="#112F48"/>
+  <path fill="#85E8EB" d="m8 42 13 5h22l13-5-8 13H16z"/>
+  <path fill="#FFDA82" fill-rule="evenodd" d="m32 8 18 9v17l-18 9-18-9V17zm0 7-10 5 10 5 10-5zm-12 11v4l9 5v-5zm15 4v5l9-5v-4z"/>
+</svg>
